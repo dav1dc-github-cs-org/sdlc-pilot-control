@@ -27,7 +27,8 @@
     "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
     "feedback": "Required checks failed or did not run: security. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51454526185.\n\nRecovery 3-3: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"security: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
     "attempt": 1,
-    "createdAt": "2026-12-23T22:37:26.406Z"
+    "createdAt": "2026-12-23T22:37:26.406Z",
+    "dispatchedAt": "2026-12-23T22:37:27.867Z"
   },
   "evidence": [],
   "processedEvents": [
