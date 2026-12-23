@@ -20,7 +20,7 @@
     "comment:8011286835",
     "comment:8012542468"
   ],
-  "sequence": 5,
+  "sequence": 6,
   "repairs": 0,
   "failures": 2,
   "spend": {
@@ -181,6 +181,20 @@
     }
   ],
   "feedback": "No change to the requested feature. Restart after the target dependency update.",
+  "job": {
+    "id": "3-6",
+    "stage": "scan",
+    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+    "planHash": null,
+    "taskId": null,
+    "executionHash": "cdb4abd8843c5c67507cb4791dd52d7c71496080f4991632229c351999fa2873",
+    "purpose": "baseline_preflight",
+    "probeSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "feedback": "No change to the requested feature. Restart after the target dependency update.",
+    "attempt": 1,
+    "createdAt": "2026-12-23T23:15:57.912Z"
+  },
   "preflight": {
     "kind": "baseline",
     "sourceSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
