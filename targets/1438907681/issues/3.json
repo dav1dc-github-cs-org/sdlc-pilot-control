@@ -65,7 +65,8 @@
     "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
     "feedback": "Default the ellipsis to three ASCII dots \"...\" instead of U+2026.",
     "attempt": 1,
-    "createdAt": "2026-12-23T23:57:05.825Z"
+    "createdAt": "2026-12-23T23:57:05.825Z",
+    "dispatchedAt": "2026-12-23T23:57:07.695Z"
   },
   "evidence": [],
   "processedEvents": [
