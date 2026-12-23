@@ -15,23 +15,6 @@
   "branch": "agentic/epic-3-v1",
   "tasks": [],
   "retiredTasks": [],
-  "job": {
-    "id": "3-3",
-    "stage": "scan",
-    "inputSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
-    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
-    "planHash": null,
-    "taskId": null,
-    "feedback": "No change to the requested feature. Restart after the controller configuration fix.",
-    "attempt": 1,
-    "createdAt": "2026-12-23T22:34:46.911Z",
-    "dispatchedAt": "2026-12-23T22:34:48.382Z",
-    "executionHash": "f90af7fe0e4b781be846252fb3069aa696abd116f208e9b249e2aa197e044cf1",
-    "purpose": "baseline_preflight",
-    "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
-    "runId": 51454526185,
-    "costedRun": 51454526185
-  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835"
@@ -103,6 +86,10 @@
         "runnerMs": 107000,
         "credits": 0,
         "preempted": false
+      },
+      "acceptedResult": {
+        "outcome": "changes_requested",
+        "outputSha": "f30933215d1b69d6e084088f19b85e1d5fe23537"
       }
     }
   ],
@@ -111,5 +98,44 @@
     "sourceSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
     "resumePhase": "researching"
   },
-  "feedback": "No change to the requested feature. Restart after the controller configuration fix."
+  "feedback": "Required checks failed or did not run: security. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51454526185.\n\nRecovery 3-3: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"security: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
+  "recoveries": [
+    {
+      "id": "3-3",
+      "fingerprint": "bf2d5b627754f8fabbe31cb0c3697d4d32eeac52eb4a3484ab215cb5be368237",
+      "job": {
+        "id": "3-3",
+        "stage": "scan",
+        "inputSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+        "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+        "planHash": null,
+        "createdAt": "2026-12-23T22:34:46.911Z",
+        "runId": 51454526185,
+        "taskId": null,
+        "attempt": 1
+      },
+      "blocker": {
+        "category": "incomplete_work",
+        "scope": "repository",
+        "paths": [],
+        "constraint": "Required deterministic checks have not completed successfully",
+        "diagnostics": [
+          {
+            "tool": "platform",
+            "message": "security: failure"
+          }
+        ],
+        "remedies": [
+          "Inspect the failed check and retry only within the bounded recovery budget"
+        ]
+      },
+      "action": "continue",
+      "status": "active",
+      "resumePhase": "preflighting",
+      "attempts": 1,
+      "attemptedKeys": [
+        "053e755b9b76e773861a4031e13109fcc4c3f1187a1f972632f5dffaadbbba18"
+      ]
+    }
+  ]
 }
