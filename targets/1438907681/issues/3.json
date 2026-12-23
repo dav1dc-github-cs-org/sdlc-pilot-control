@@ -25,7 +25,8 @@
     "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
     "feedback": "No change to the requested feature. Restart after the target dependency update.",
     "attempt": 1,
-    "createdAt": "2026-12-23T23:19:00.968Z"
+    "createdAt": "2026-12-23T23:19:00.968Z",
+    "dispatchedAt": "2026-12-23T23:19:02.810Z"
   },
   "evidence": [],
   "processedEvents": [
