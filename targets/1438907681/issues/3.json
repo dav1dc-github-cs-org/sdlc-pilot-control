@@ -22,13 +22,14 @@
     "controlSha": "a0c61d5e99c3782ab736ea07a71926160743f21c",
     "planHash": null,
     "taskId": null,
-    "executionHash": "f90af7fe0e4b781be846252fb3069aa696abd116f208e9b249e2aa197e044cf1",
-    "purpose": "baseline_preflight",
-    "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
     "feedback": "",
     "attempt": 1,
     "createdAt": "2026-12-23T21:07:59.266Z",
-    "dispatchedAt": "2026-12-23T21:08:00.877Z"
+    "dispatchedAt": "2026-12-23T21:08:00.877Z",
+    "executionHash": "f90af7fe0e4b781be846252fb3069aa696abd116f208e9b249e2aa197e044cf1",
+    "purpose": "baseline_preflight",
+    "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+    "runId": 51438430178
   },
   "evidence": [],
   "processedEvents": [],
@@ -43,12 +44,6 @@
     "preempted": 0,
     "historyComplete": true
   },
-  "preflight": {
-    "kind": "baseline",
-    "sourceSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
-    "resumePhase": "researching"
-  },
-  "feedback": "",
   "usageHistory": [
     {
       "job": {
@@ -58,17 +53,23 @@
         "controlSha": "a0c61d5e99c3782ab736ea07a71926160743f21c",
         "planHash": null,
         "createdAt": "2026-12-23T21:07:07.227Z",
+        "runId": 51438268317,
         "taskId": null,
-        "attempt": 1,
-        "runId": 51438268317
+        "attempt": 1
       },
       "persona": null,
       "observed": {
-        "runnerMs": 8000,
         "credits": 0,
-        "preempted": false
+        "preempted": false,
+        "runnerMs": 8000
       }
     }
   ],
+  "preflight": {
+    "kind": "baseline",
+    "sourceSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+    "resumePhase": "researching"
+  },
+  "feedback": "",
   "error": "Worker output rejected: The trusted check-result job did not complete successfully"
 }
