@@ -55,6 +55,22 @@
   },
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "3-8",
+    "stage": "scan",
+    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+    "planHash": "c5b1f873cec49928efa3a7a972a0da3f11ba1613ea9b53a6ee774bf15fc04eef",
+    "taskId": null,
+    "feedback": "Default the ellipsis to three ASCII dots \"...\" instead of U+2026.",
+    "attempt": 1,
+    "createdAt": "2026-12-23T23:53:58.456Z",
+    "dispatchedAt": "2026-12-23T23:54:00.038Z",
+    "executionHash": "cdb4abd8843c5c67507cb4791dd52d7c71496080f4991632229c351999fa2873",
+    "purpose": "baseline_preflight",
+    "probeSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "runId": 51467815701
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -289,25 +305,10 @@
     }
   ],
   "planVersion": 1,
-  "feedback": "Default the ellipsis to three ASCII dots \"...\" instead of U+2026.",
-  "job": {
-    "id": "3-8",
-    "stage": "scan",
-    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
-    "planHash": "c5b1f873cec49928efa3a7a972a0da3f11ba1613ea9b53a6ee774bf15fc04eef",
-    "taskId": null,
-    "executionHash": "cdb4abd8843c5c67507cb4791dd52d7c71496080f4991632229c351999fa2873",
-    "purpose": "baseline_preflight",
-    "probeSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-    "feedback": "Default the ellipsis to three ASCII dots \"...\" instead of U+2026.",
-    "attempt": 1,
-    "createdAt": "2026-12-23T23:53:58.456Z",
-    "dispatchedAt": "2026-12-23T23:54:00.038Z"
-  },
   "preflight": {
     "kind": "baseline",
     "sourceSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
     "resumePhase": "researching"
-  }
+  },
+  "feedback": "Default the ellipsis to three ASCII dots \"...\" instead of U+2026."
 }
