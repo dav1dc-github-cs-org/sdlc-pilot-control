@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "issueNumber": 3,
+  "target": {
+    "id": 1438907681,
+    "repository": "dav1dc-github-cs-org/sdlc-pilot-target"
+  },
+  "requester": "dav1dc-github",
+  "request": "[Feature] Word-boundary text truncation\n\n## Objective\n\nAdd a `truncate` utility so callers can shorten text for previews and titles\nwithout cutting words in half. It complements the existing `slugify` helper in\n`src/text/`.\n\n## Acceptance Criteria\n\n1. `src/text/truncate.ts` exports\n   `truncate(input: string, maxLength: number, options?: { ellipsis?: string }): string`.\n   The default ellipsis is `…` (U+2026).\n2. Length is counted in Unicode code points, not UTF-16 code units, and the\n   result never splits a surrogate pair.\n3. When `input` is at most `maxLength` code points, it is returned unchanged.\n4. Otherwise, the result is at most `maxLength` code points, **including** the\n   ellipsis. It ends at the last whitespace boundary that fits, with trailing\n   whitespace removed, followed by the ellipsis.\n5. When no whitespace boundary fits, the first word is hard-cut so that the\n   result, including the ellipsis, is exactly `maxLength` code points.\n6. `truncate` throws a `RangeError` when `maxLength` is not a positive integer,\n   or is smaller than the ellipsis length in code points.\n7. `test/text/truncate.test.ts` covers each criterion above, including an\n   emoji or other astral character at the cut point and a custom ellipsis.\n\n## Constraints and Non-goals\n\n- No new runtime or development dependencies.\n- Do not change `src/text/slug.ts`, its tests, CI, `package.json` scripts, or the\n  coverage thresholds (80% lines, 70% branches).\n- Pure function: no I/O, locale lookups, or global state.\n- Grapheme-cluster awareness (combining marks, ZWJ sequences) is out of scope.\n\n## Context\n\n- Existing helper and test style: `src/text/slug.ts`, `test/text/slug.test.ts`.\n- Checks: `npm ci --ignore-scripts && npm run verify`.",
+  "phase": "preflighting",
+  "baseSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+  "headSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+  "baseBranch": "main",
+  "controlSha": "a0c61d5e99c3782ab736ea07a71926160743f21c",
+  "branch": "agentic/epic-3-v1",
+  "tasks": [],
+  "retiredTasks": [],
+  "evidence": [],
+  "processedEvents": [],
+  "sequence": 0,
+  "repairs": 0,
+  "failures": 0,
+  "feedback": "",
+  "spend": {
+    "runs": 0,
+    "runnerMs": 0,
+    "credits": 0,
+    "nearLimit": 0,
+    "preempted": 0,
+    "historyComplete": true
+  },
+  "preflight": {
+    "kind": "baseline",
+    "sourceSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+    "resumePhase": "researching"
+  }
+}
