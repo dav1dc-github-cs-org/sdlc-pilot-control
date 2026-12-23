@@ -15,11 +15,25 @@
   "branch": "agentic/epic-3-v1",
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "3-5",
+    "stage": "scan",
+    "inputSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+    "planHash": null,
+    "taskId": null,
+    "executionHash": "f90af7fe0e4b781be846252fb3069aa696abd116f208e9b249e2aa197e044cf1",
+    "purpose": "baseline_preflight",
+    "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+    "feedback": "Required checks failed or did not run: security. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51454998797.\n\nRecovery 3-3: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"security: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
+    "attempt": 1,
+    "createdAt": "2026-12-23T22:40:12.067Z"
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835"
   ],
-  "sequence": 4,
+  "sequence": 5,
   "repairs": 0,
   "failures": 2,
   "spend": {
