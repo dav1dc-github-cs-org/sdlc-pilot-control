@@ -55,13 +55,25 @@
   },
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "3-9",
+    "stage": "research",
+    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+    "planHash": "c5b1f873cec49928efa3a7a972a0da3f11ba1613ea9b53a6ee774bf15fc04eef",
+    "taskId": null,
+    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
+    "feedback": "Default the ellipsis to three ASCII dots \"...\" instead of U+2026.",
+    "attempt": 1,
+    "createdAt": "2026-12-23T23:57:05.825Z"
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
     "comment:8012542468",
     "comment:8013440257"
   ],
-  "sequence": 8,
+  "sequence": 9,
   "repairs": 0,
   "failures": 0,
   "spend": {
