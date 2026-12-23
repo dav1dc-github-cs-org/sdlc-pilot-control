@@ -302,7 +302,8 @@
     "probeSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
     "feedback": "Default the ellipsis to three ASCII dots \"...\" instead of U+2026.",
     "attempt": 1,
-    "createdAt": "2026-12-23T23:53:58.456Z"
+    "createdAt": "2026-12-23T23:53:58.456Z",
+    "dispatchedAt": "2026-12-23T23:54:00.038Z"
   },
   "preflight": {
     "kind": "baseline",
