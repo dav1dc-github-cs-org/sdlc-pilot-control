@@ -22,13 +22,14 @@
     "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
     "planHash": null,
     "taskId": null,
-    "executionHash": "f90af7fe0e4b781be846252fb3069aa696abd116f208e9b249e2aa197e044cf1",
-    "purpose": "baseline_preflight",
-    "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
     "feedback": "Required checks failed or did not run: security. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51454526185.\n\nRecovery 3-3: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"security: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
     "attempt": 1,
     "createdAt": "2026-12-23T22:37:26.406Z",
-    "dispatchedAt": "2026-12-23T22:37:27.867Z"
+    "dispatchedAt": "2026-12-23T22:37:27.867Z",
+    "executionHash": "f90af7fe0e4b781be846252fb3069aa696abd116f208e9b249e2aa197e044cf1",
+    "purpose": "baseline_preflight",
+    "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+    "runId": 51454998797
   },
   "evidence": [],
   "processedEvents": [
@@ -92,15 +93,15 @@
         "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
         "planHash": null,
         "createdAt": "2026-12-23T22:34:46.911Z",
+        "runId": 51454526185,
         "taskId": null,
-        "attempt": 1,
-        "runId": 51454526185
+        "attempt": 1
       },
       "persona": null,
       "observed": {
-        "runnerMs": 107000,
         "credits": 0,
-        "preempted": false
+        "preempted": false,
+        "runnerMs": 107000
       },
       "acceptedResult": {
         "outcome": "changes_requested",
@@ -108,12 +109,6 @@
       }
     }
   ],
-  "preflight": {
-    "kind": "baseline",
-    "sourceSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
-    "resumePhase": "researching"
-  },
-  "feedback": "Required checks failed or did not run: security. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51454526185.\n\nRecovery 3-3: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"security: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
   "recoveries": [
     {
       "id": "3-3",
@@ -152,5 +147,11 @@
         "053e755b9b76e773861a4031e13109fcc4c3f1187a1f972632f5dffaadbbba18"
       ]
     }
-  ]
+  ],
+  "preflight": {
+    "kind": "baseline",
+    "sourceSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+    "resumePhase": "researching"
+  },
+  "feedback": "Required checks failed or did not run: security. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51454526185.\n\nRecovery 3-3: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"security: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}"
 }
