@@ -29,7 +29,8 @@
     "executionHash": "f90af7fe0e4b781be846252fb3069aa696abd116f208e9b249e2aa197e044cf1",
     "purpose": "baseline_preflight",
     "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
-    "runId": 51454998797
+    "runId": 51454998797,
+    "costedRun": 51454998797
   },
   "evidence": [],
   "processedEvents": [
@@ -39,8 +40,8 @@
   "repairs": 0,
   "failures": 2,
   "spend": {
-    "runs": 3,
-    "runnerMs": 126000,
+    "runs": 4,
+    "runnerMs": 227000,
     "credits": 0,
     "nearLimit": 0,
     "preempted": 0,
@@ -106,6 +107,25 @@
       "acceptedResult": {
         "outcome": "changes_requested",
         "outputSha": "f30933215d1b69d6e084088f19b85e1d5fe23537"
+      }
+    },
+    {
+      "job": {
+        "id": "3-4",
+        "stage": "scan",
+        "inputSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
+        "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+        "planHash": null,
+        "createdAt": "2026-12-23T22:37:26.406Z",
+        "taskId": null,
+        "attempt": 1,
+        "runId": 51454998797
+      },
+      "persona": null,
+      "observed": {
+        "runnerMs": 101000,
+        "credits": 0,
+        "preempted": false
       }
     }
   ],
