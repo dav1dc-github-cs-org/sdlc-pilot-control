@@ -88,6 +88,7 @@
     "probeSha": "f30933215d1b69d6e084088f19b85e1d5fe23537",
     "feedback": "No change to the requested feature. Restart after the controller configuration fix.",
     "attempt": 1,
-    "createdAt": "2026-12-23T22:34:46.911Z"
+    "createdAt": "2026-12-23T22:34:46.911Z",
+    "dispatchedAt": "2026-12-23T22:34:48.382Z"
   }
 }
