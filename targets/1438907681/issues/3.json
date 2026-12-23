@@ -193,7 +193,8 @@
     "probeSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
     "feedback": "No change to the requested feature. Restart after the target dependency update.",
     "attempt": 1,
-    "createdAt": "2026-12-23T23:15:57.912Z"
+    "createdAt": "2026-12-23T23:15:57.912Z",
+    "dispatchedAt": "2026-12-23T23:15:59.326Z"
   },
   "preflight": {
     "kind": "baseline",
