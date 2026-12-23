@@ -15,6 +15,22 @@
   "branch": "agentic/epic-3-v1",
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "3-6",
+    "stage": "scan",
+    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+    "planHash": null,
+    "taskId": null,
+    "feedback": "No change to the requested feature. Restart after the target dependency update.",
+    "attempt": 1,
+    "createdAt": "2026-12-23T23:15:57.912Z",
+    "dispatchedAt": "2026-12-23T23:15:59.326Z",
+    "executionHash": "cdb4abd8843c5c67507cb4791dd52d7c71496080f4991632229c351999fa2873",
+    "purpose": "baseline_preflight",
+    "probeSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "runId": 51461597467
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -180,25 +196,10 @@
       ]
     }
   ],
-  "feedback": "No change to the requested feature. Restart after the target dependency update.",
-  "job": {
-    "id": "3-6",
-    "stage": "scan",
-    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
-    "planHash": null,
-    "taskId": null,
-    "executionHash": "cdb4abd8843c5c67507cb4791dd52d7c71496080f4991632229c351999fa2873",
-    "purpose": "baseline_preflight",
-    "probeSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-    "feedback": "No change to the requested feature. Restart after the target dependency update.",
-    "attempt": 1,
-    "createdAt": "2026-12-23T23:15:57.912Z",
-    "dispatchedAt": "2026-12-23T23:15:59.326Z"
-  },
   "preflight": {
     "kind": "baseline",
     "sourceSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
     "resumePhase": "researching"
-  }
+  },
+  "feedback": "No change to the requested feature. Restart after the target dependency update."
 }
