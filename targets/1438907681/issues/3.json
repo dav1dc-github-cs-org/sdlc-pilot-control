@@ -15,12 +15,24 @@
   "branch": "agentic/epic-3-v1",
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "3-7",
+    "stage": "research",
+    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+    "planHash": null,
+    "taskId": null,
+    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
+    "feedback": "No change to the requested feature. Restart after the target dependency update.",
+    "attempt": 1,
+    "createdAt": "2026-12-23T23:19:00.968Z"
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
     "comment:8012542468"
   ],
-  "sequence": 6,
+  "sequence": 7,
   "repairs": 0,
   "failures": 0,
   "spend": {
