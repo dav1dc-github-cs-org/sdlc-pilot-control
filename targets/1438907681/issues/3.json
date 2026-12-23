@@ -22,11 +22,12 @@
     "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
     "planHash": null,
     "taskId": null,
-    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
     "feedback": "No change to the requested feature. Restart after the target dependency update.",
     "attempt": 1,
     "createdAt": "2026-12-23T23:19:00.968Z",
-    "dispatchedAt": "2026-12-23T23:19:02.810Z"
+    "dispatchedAt": "2026-12-23T23:19:02.810Z",
+    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
+    "runId": 51462108075
   },
   "evidence": [],
   "processedEvents": [
@@ -160,15 +161,15 @@
         "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
         "planHash": null,
         "createdAt": "2026-12-23T23:15:57.912Z",
+        "runId": 51461597467,
         "taskId": null,
-        "attempt": 1,
-        "runId": 51461597467
+        "attempt": 1
       },
       "persona": null,
       "observed": {
-        "runnerMs": 125000,
         "credits": 0,
-        "preempted": false
+        "preempted": false,
+        "runnerMs": 125000
       },
       "acceptedResult": {
         "outcome": "pass",
