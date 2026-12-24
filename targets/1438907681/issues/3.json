@@ -123,7 +123,7 @@
     "comment:8014444106",
     "comment:8017017300"
   ],
-  "sequence": 12,
+  "sequence": 13,
   "repairs": 0,
   "failures": 0,
   "spend": {
@@ -687,5 +687,18 @@
     ],
     "requiredMaintainer": true,
     "status": "researching"
+  },
+  "job": {
+    "id": "3-13",
+    "stage": "research",
+    "inputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
+    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+    "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
+    "taskId": null,
+    "executionHash": "41b7ea44fb58372a530d70925e73ae6a04125d24e3dadc863d188092c2a53a63",
+    "purpose": "amendment",
+    "feedback": "No change to the approved requirements. The maintainer prerequisite for recovery 3-12 is in place: the agent job now installs the target's locked dependencies before the agent firewall, so agents can run npm run verify. Keep every requirement and task definition unchanged, and resume the test-truncate task.",
+    "attempt": 1,
+    "createdAt": "2026-12-24T02:11:51.578Z"
   }
 }
