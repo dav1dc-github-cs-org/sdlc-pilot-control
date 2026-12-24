@@ -107,21 +107,6 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-25",
-    "stage": "validate",
-    "inputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
-    "taskId": null,
-    "feedback": "Required checks failed or did not run: tests. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51503903088.\n\nRecovery 3-24: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"tests: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
-    "attempt": 1,
-    "createdAt": "2026-12-24T03:52:56.679Z",
-    "dispatchedAt": "2026-12-24T03:52:58.475Z",
-    "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
-    "runId": 51504216607,
-    "costedRun": 51504216607
-  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -944,6 +929,10 @@
         "runnerMs": 60000,
         "credits": 0,
         "preempted": false
+      },
+      "acceptedResult": {
+        "outcome": "changes_requested",
+        "outputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f"
       }
     }
   ],
@@ -1056,8 +1045,9 @@
       "action": "continue",
       "status": "active",
       "resumePhase": "validating",
-      "attempts": 1,
+      "attempts": 2,
       "attemptedKeys": [
+        "f4e1c7850f28b5a3640b9c1a57cd3084bf59572c1adf35bb32d09f7b1dc70d90",
         "f4e1c7850f28b5a3640b9c1a57cd3084bf59572c1adf35bb32d09f7b1dc70d90"
       ]
     }
@@ -1087,5 +1077,5 @@
     }
   ],
   "planVersion": 4,
-  "feedback": "Required checks failed or did not run: tests. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51503903088.\n\nRecovery 3-24: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"tests: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}"
+  "feedback": "Required checks failed or did not run: tests. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51504216607.\n\nRecovery 3-24: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"tests: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}"
 }
