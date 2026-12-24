@@ -754,6 +754,7 @@
     "purpose": "amendment",
     "feedback": "No change to the approved plan v2. Keep REQ-001 through REQ-007 byte-for-byte as approved in plan v2 (hash 14793cb0b02e), including the default ellipsis \"...\" (three ASCII dots) from the requester's revision, which supersedes U+2026 in the issue text. The only change: the maintainer prerequisite for recovery 3-12 is in place, because the agent job now installs the target's locked dependencies before the agent firewall, so agents can run npm run verify. Keep the task definitions unchanged and resume the test-truncate task.",
     "attempt": 1,
-    "createdAt": "2026-12-24T02:53:39.910Z"
+    "createdAt": "2026-12-24T02:53:39.910Z",
+    "dispatchedAt": "2026-12-24T02:53:41.355Z"
   }
 }
