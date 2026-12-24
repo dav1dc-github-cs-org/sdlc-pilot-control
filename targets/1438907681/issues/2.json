@@ -10,17 +10,32 @@
   "phase": "preflighting",
   "baseSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
   "headSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
-  "baseBranch": "main",
   "controlSha": "6ba5b30dfea613cb62ac57c7afea73de5b2534cb",
+  "baseBranch": "main",
   "branch": "agentic/epic-2-v1",
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "2-1",
+    "stage": "scan",
+    "inputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+    "controlSha": "6ba5b30dfea613cb62ac57c7afea73de5b2534cb",
+    "planHash": null,
+    "taskId": null,
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-24T17:55:13.883Z",
+    "dispatchedAt": "2026-12-24T17:55:15.291Z",
+    "executionHash": "bf400f7f822b68de69de3c565b11ed9400dfb2bd982210744f8e4c3cde56b97a",
+    "purpose": "baseline_preflight",
+    "probeSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+    "runId": 51638758051
+  },
   "evidence": [],
   "processedEvents": [],
   "sequence": 1,
   "repairs": 0,
   "failures": 0,
-  "feedback": "",
   "spend": {
     "runs": 0,
     "runnerMs": 0,
@@ -34,19 +49,5 @@
     "sourceSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
     "resumePhase": "researching"
   },
-  "job": {
-    "id": "2-1",
-    "stage": "scan",
-    "inputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
-    "controlSha": "6ba5b30dfea613cb62ac57c7afea73de5b2534cb",
-    "planHash": null,
-    "taskId": null,
-    "executionHash": "bf400f7f822b68de69de3c565b11ed9400dfb2bd982210744f8e4c3cde56b97a",
-    "purpose": "baseline_preflight",
-    "probeSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T17:55:13.883Z",
-    "dispatchedAt": "2026-12-24T17:55:15.291Z"
-  }
+  "feedback": ""
 }
