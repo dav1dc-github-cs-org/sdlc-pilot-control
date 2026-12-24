@@ -107,6 +107,18 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
+  "job": {
+    "id": "3-23",
+    "stage": "security",
+    "inputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
+    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
+    "taskId": null,
+    "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-24T03:44:05.917Z"
+  },
   "evidence": [
     {
       "stage": "test",
@@ -134,7 +146,7 @@
     "comment:8018166124",
     "comment:8018407929"
   ],
-  "sequence": 22,
+  "sequence": 23,
   "repairs": 0,
   "failures": 0,
   "spend": {
