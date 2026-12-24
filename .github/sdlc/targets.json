@@ -4,8 +4,8 @@
     {
       "id": 1438907681,
       "repository": "dav1dc-github-cs-org/sdlc-pilot-target",
-      "enabled": false,
-      "activatedAt": "2026-11-27T21:56:52Z",
+      "enabled": true,
+      "activatedAt": "2026-12-24T20:36:38Z",
       "intake": {
         "workflow": ".github/workflows/sdlc-intake.yml",
         "receiptRef": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38"
