@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "issueNumber": 2,
+  "target": {
+    "id": 1438907681,
+    "repository": "dav1dc-github-cs-org/sdlc-pilot-target"
+  },
+  "requester": "dav1dc-github",
+  "request": "[Pilot probe] Add an isBlank text helper\n\n## Request\n\nAdd `isBlank(input: string): boolean` in `src/text/blank.ts`.\n\n- Return `true` when `input` is empty or has only whitespace characters (`/^\\s*$/u`).\n- Return `false` in all other cases.\n- Add tests in `test/text/blank.test.ts` in the style of `test/text/slug.test.ts`: an empty string, spaces only, tabs and newlines, a non-breaking space, and text with letters.\n- Do not change other files, dependencies, CI, or coverage thresholds.\n\n## Pilot note\n\nThis issue is the probe for the Phase 4 negative tests of the Design B sandbox pilot. The pilot cancels its lifecycle before plan approval, so no code is written.\n\nHistory: negative test N3 used this issue on 2026-11-27. The label was applied before `activatedAt`, and the controller ignored it (controller scan 46076854858). The label is now applied again on purpose, to complete N3 and to run N2, N4, N5, N6 and N9.",
+  "phase": "preflighting",
+  "baseSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+  "headSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+  "baseBranch": "main",
+  "controlSha": "6ba5b30dfea613cb62ac57c7afea73de5b2534cb",
+  "branch": "agentic/epic-2-v1",
+  "tasks": [],
+  "retiredTasks": [],
+  "evidence": [],
+  "processedEvents": [],
+  "sequence": 0,
+  "repairs": 0,
+  "failures": 0,
+  "feedback": "",
+  "spend": {
+    "runs": 0,
+    "runnerMs": 0,
+    "credits": 0,
+    "nearLimit": 0,
+    "preempted": 0,
+    "historyComplete": true
+  },
+  "preflight": {
+    "kind": "baseline",
+    "sourceSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+    "resumePhase": "researching"
+  }
+}
