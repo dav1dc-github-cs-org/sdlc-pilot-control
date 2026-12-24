@@ -82,7 +82,8 @@
         "REQ-005",
         "REQ-006"
       ],
-      "completed": false
+      "completed": false,
+      "issueNumber": 7
     },
     {
       "id": "test-truncate",
