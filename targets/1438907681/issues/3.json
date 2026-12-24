@@ -127,7 +127,8 @@
     "dispatchedAt": "2026-12-24T02:11:53.507Z",
     "executionHash": "41b7ea44fb58372a530d70925e73ae6a04125d24e3dadc863d188092c2a53a63",
     "purpose": "amendment",
-    "runId": 51489226661
+    "runId": 51489226661,
+    "costedRun": 51489226661
   },
   "evidence": [],
   "processedEvents": [
@@ -142,9 +143,9 @@
   "repairs": 0,
   "failures": 0,
   "spend": {
-    "runs": 12,
-    "runnerMs": 1775000,
-    "credits": 91.17192,
+    "runs": 13,
+    "runnerMs": 2025000,
+    "credits": 110.23362,
     "nearLimit": 0,
     "preempted": 0,
     "models": [
@@ -509,6 +510,43 @@
       "acceptedResult": {
         "outcome": "blocked",
         "outputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9"
+      }
+    },
+    {
+      "job": {
+        "id": "3-13",
+        "stage": "research",
+        "inputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
+        "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+        "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
+        "createdAt": "2026-12-24T02:11:51.578Z",
+        "taskId": null,
+        "attempt": 1,
+        "runId": 51489226661
+      },
+      "persona": "sdlc-research",
+      "observed": {
+        "runnerMs": 250000,
+        "credits": 19.0617,
+        "preempted": false,
+        "creditLimit": 350,
+        "models": [
+          "claude-sonnet-5.5"
+        ],
+        "requestedModel": "auto",
+        "tokenUsage": {
+          "status": "available",
+          "models": [
+            {
+              "model": "claude-sonnet-5.5",
+              "requests": 6,
+              "inputTokens": 607,
+              "outputTokens": 3509,
+              "cacheReadTokens": 232005,
+              "cacheWriteTokens": 52445
+            }
+          ]
+        }
       }
     }
   ],
