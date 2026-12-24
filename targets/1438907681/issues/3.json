@@ -7,9 +7,9 @@
   },
   "requester": "dav1dc-github",
   "request": "[Feature] Word-boundary text truncation\n\n## Objective\n\nAdd a `truncate` utility so callers can shorten text for previews and titles\nwithout cutting words in half. It complements the existing `slugify` helper in\n`src/text/`.\n\n## Acceptance Criteria\n\n1. `src/text/truncate.ts` exports\n   `truncate(input: string, maxLength: number, options?: { ellipsis?: string }): string`.\n   The default ellipsis is `…` (U+2026).\n2. Length is counted in Unicode code points, not UTF-16 code units, and the\n   result never splits a surrogate pair.\n3. When `input` is at most `maxLength` code points, it is returned unchanged.\n4. Otherwise, the result is at most `maxLength` code points, **including** the\n   ellipsis. It ends at the last whitespace boundary that fits, with trailing\n   whitespace removed, followed by the ellipsis.\n5. When no whitespace boundary fits, the first word is hard-cut so that the\n   result, including the ellipsis, is exactly `maxLength` code points.\n6. `truncate` throws a `RangeError` when `maxLength` is not a positive integer,\n   or is smaller than the ellipsis length in code points.\n7. `test/text/truncate.test.ts` covers each criterion above, including an\n   emoji or other astral character at the cut point and a custom ellipsis.\n\n## Constraints and Non-goals\n\n- No new runtime or development dependencies.\n- Do not change `src/text/slug.ts`, its tests, CI, `package.json` scripts, or the\n  coverage thresholds (80% lines, 70% branches).\n- Pure function: no I/O, locale lookups, or global state.\n- Grapheme-cluster awareness (combining marks, ZWJ sequences) is out of scope.\n\n## Context\n\n- Existing helper and test style: `src/text/slug.ts`, `test/text/slug.test.ts`.\n- Checks: `npm ci --ignore-scripts && npm run verify`.",
-  "phase": "integrating",
+  "phase": "decomposing",
   "baseSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-  "headSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
+  "headSha": "a5b86f09eed02ee2d660ecf9a4de4d4a38f877fc",
   "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
   "baseBranch": "main",
   "branch": "agentic/epic-3-v4",
@@ -59,76 +59,8 @@
     "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
     "at": "2026-12-24T03:00:52Z"
   },
-  "tasks": [
-    {
-      "id": "implement-truncate",
-      "title": "Implement truncate utility",
-      "description": "Create src/text/truncate.ts exporting pure truncate(input, maxLength, options?: {ellipsis?}) using Array.from code points, default ellipsis '...', validation first (RangeError), unchanged short input, last-fitting whitespace boundary with trailing whitespace trimmed, hard-cut fallback. Do not touch slug files or manifests.",
-      "acceptance": [
-        "truncate is exported from src/text/truncate.ts with the specified signature and default ellipsis '...'",
-        "Length counts code points and surrogate pairs are never split",
-        "Input at most maxLength code points is returned unchanged",
-        "Over-length result is at most maxLength code points including ellipsis, ending at last fitting whitespace boundary with trailing whitespace removed",
-        "When no boundary fits, the first word is hard-cut so result is exactly maxLength code points",
-        "RangeError thrown when maxLength is not a positive integer or is smaller than the ellipsis code-point length",
-        "No new dependencies; slug files, CI, package.json and coverage thresholds unchanged"
-      ],
-      "dependsOn": [],
-      "requirementIds": [
-        "REQ-001",
-        "REQ-002",
-        "REQ-003",
-        "REQ-004",
-        "REQ-005",
-        "REQ-006"
-      ],
-      "issueNumber": 5,
-      "completed": true
-    },
-    {
-      "id": "test-truncate",
-      "title": "Add truncate tests",
-      "description": "Create test/text/truncate.test.ts in the style of test/text/slug.test.ts (node:test) covering every criterion, including astral character at cut point, custom ellipsis, short/exact input, multiple trailing spaces, hard-cut, and RangeError cases (0, negative, non-integer, NaN, Infinity, below ellipsis length). Keep coverage at or above thresholds.",
-      "acceptance": [
-        "Tests cover default ellipsis, unchanged short input, and boundary truncation with trailing whitespace removal",
-        "Tests cover hard-cut with an emoji at the cut point and no lone surrogates, and a custom ellipsis",
-        "Tests cover RangeError for invalid maxLength and maxLength smaller than ellipsis length",
-        "npm run verify passes without changes to thresholds, CI or package.json"
-      ],
-      "dependsOn": [
-        "implement-truncate"
-      ],
-      "requirementIds": [
-        "REQ-001",
-        "REQ-002",
-        "REQ-003",
-        "REQ-004",
-        "REQ-005",
-        "REQ-006",
-        "REQ-007"
-      ],
-      "issueNumber": 6,
-      "completed": false,
-      "blockedBy": "3-12"
-    }
-  ],
-  "tasksLinked": true,
+  "tasks": [],
   "retiredTasks": [],
-  "job": {
-    "id": "3-15",
-    "stage": "integrate",
-    "inputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T03:09:40.651Z",
-    "dispatchedAt": "2026-12-24T03:09:42.254Z",
-    "executionHash": "074dadd7ce6e71ec0349a3ba8539c11430ce15c338dc3588895276d170b13d9b",
-    "runId": 51497858890,
-    "costedRun": 51497858890
-  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -613,6 +545,10 @@
         "runnerMs": 34000,
         "credits": 0,
         "preempted": false
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "a5b86f09eed02ee2d660ecf9a4de4d4a38f877fc"
       }
     }
   ],
@@ -688,7 +624,7 @@
         ]
       },
       "action": "prerequisite",
-      "status": "waiting_maintainer",
+      "status": "resolved",
       "resumePhase": "coding",
       "attempts": 0,
       "attemptedKeys": []
@@ -802,7 +738,7 @@
       }
     ],
     "requiredMaintainer": true,
-    "status": "approved",
+    "status": "integrated",
     "plan": {
       "version": 4,
       "body": "# Plan: word-boundary `truncate` utility\n\n## Technology and Architecture Decision\n1. **Application baseline**: Extension of an existing TypeScript (ESM, Node >=24.8, `node --test`, c8, tsc) package. `src/text/slug.ts` is a pure function with node:test tests in `test/text/slug.test.ts`. No runtime dependencies. The controller stack is irrelevant to the choice.\n2. **Requirements**: Hard: signature and default ellipsis `...` (three ASCII dots, per requester revision feedback superseding the original U+2026); code-point counting without splitting surrogate pairs; no new dependencies; pure function; do not touch slug files, CI, package.json, coverage thresholds (80% lines/70% branches). Out of scope: grapheme clusters. Facts verified in `source/`: package.json, tsconfig (strict, noUncheckedIndexedAccess), existing tests.\n3. **Options**: (a) `Array.from(input)` code-point array plus linear scan, plain stdlib, simple and correct; (b) `Intl.Segmenter` by word, rejected because it is locale-aware, drags in grapheme/locale behavior and violates the non-goals; (c) regex-only on UTF-16 with `u` flag, more complex surrogate handling for the same result.\n4. **Recommendation**: Option (a). Algorithm:\n   - `ellipsis = options?.ellipsis ?? '...'`; `chars = Array.from(input)`; `ellipsisLen = Array.from(ellipsis).length`.\n   - Validate first: `Number.isInteger(maxLength) && maxLength > 0 && maxLength >= ellipsisLen`, else `RangeError` (so invalid arguments throw even when the input is short).\n   - If `chars.length <= maxLength`, return `input` unchanged.\n   - `budget = maxLength - ellipsisLen`. Find the largest `i` in `[0, budget]` where `chars[i]` is whitespace (`/\\s/u`), i.e. the prefix `chars[0..i)` ends on a word boundary (`chars[budget]` exists because the input is longer than `maxLength`). Result = prefix with trailing whitespace trimmed + ellipsis if the trimmed prefix is non-empty.\n   - Otherwise (no whitespace boundary fits, or prefix is only whitespace) hard-cut: `chars.slice(0, budget).join('') + ellipsis`, exactly `maxLength` code points.\n   - When `maxLength === ellipsisLen` the budget is 0 and the result is the ellipsis alone. An empty custom ellipsis is allowed.\n5. **Pipeline compatibility**: `supported`. New files `src/text/truncate.ts` (matches `src/**/*.ts`, not the protected `src/*.ts`) and `test/text/truncate.test.ts` (matches testPaths). No manifest, CI, or threshold changes. `npm run verify` applies existing tsc and c8 gates.\n6. **Prerequisites**: None. No new dependencies; no vendor patches.\n\n## Acceptance criteria and tests (map to request items 1-7)\n- Export/signature and default ellipsis `...` (three ASCII dots, 3 code points) (1). Default `maxLength` below 3 therefore throws RangeError unless a shorter custom ellipsis is given; the default-ellipsis test asserts `...` is appended.\n- Code-point counting: astral input (e.g. emoji) counts as 1; cut at an emoji never leaves a lone surrogate (2).\n- Short input (<= maxLength, including exact equal) returned unchanged (3).\n- Over-length: result <= maxLength including ellipsis, ends at last fitting whitespace boundary, trailing whitespace (including multiple spaces) removed before ellipsis; custom ellipsis (e.g. `...`) (4).\n- No boundary fits: first word hard-cut to exactly maxLength code points, with emoji at the cut point (5).\n- RangeError for 0, negative, non-integer, NaN, Infinity, and maxLength smaller than ellipsis code-point length (astral ellipsis counted as one) (6).\n- Tests in `test/text/truncate.test.ts` following slug test style (7). Branch coverage: both paths of the nullish ellipsis default, boundary vs hard-cut, empty-prefix case.\n\n## Non-goals\nGrapheme clusters, locale-aware segmentation, changes to slug, CI, package.json, or thresholds.\n\n## Security risks\nMinimal: pure string function. Cost is O(n) in input length; callers pass untrusted text, so no regexes with backtracking are used on the full input (the `\\s` test is per character).\n\n## Unresolved questions\nNone blocking. Assumption: \"whitespace\" means Unicode `\\s`; leading-whitespace-only prefix falls back to hard-cut.\n\n## Revision 2\nPer requester feedback the default ellipsis is `...` (three ASCII dots) instead of U+2026. REQ-001 and the RangeError threshold (default ellipsis length 3) change accordingly; all other requirement IDs and text are unchanged. A custom ellipsis (e.g. `\\u2026`, 1 code point) remains supported and should be tested.\n\n## Amendment note (v4)\nNo change to the approved plan. The maintainer prerequisite is in place: the agent job now installs locked dependencies, so agents can run npm run verify. Tasks are unchanged; resume test-truncate.",
