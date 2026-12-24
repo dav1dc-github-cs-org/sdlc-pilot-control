@@ -699,6 +699,7 @@
     "purpose": "amendment",
     "feedback": "No change to the approved requirements. The maintainer prerequisite for recovery 3-12 is in place: the agent job now installs the target's locked dependencies before the agent firewall, so agents can run npm run verify. Keep every requirement and task definition unchanged, and resume the test-truncate task.",
     "attempt": 1,
-    "createdAt": "2026-12-24T02:11:51.578Z"
+    "createdAt": "2026-12-24T02:11:51.578Z",
+    "dispatchedAt": "2026-12-24T02:11:53.507Z"
   }
 }
