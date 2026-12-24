@@ -107,44 +107,7 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-24",
-    "stage": "validate",
-    "inputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T03:50:44.122Z",
-    "dispatchedAt": "2026-12-24T03:50:45.905Z",
-    "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
-    "runId": 51503903088,
-    "costedRun": 51503903088
-  },
-  "evidence": [
-    {
-      "stage": "test",
-      "sha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
-      "jobId": "3-21",
-      "runId": 51501672116,
-      "summary": "**Coverage map**: REQ-001 export/default '...' (default tests); REQ-002 code points/no split surrogates (emoji tests, hard cut at astral); REQ-003 unchanged short/exact input; REQ-004 boundary cut, trailing whitespace trimmed, custom ellipsis, boundary exactly at budget (added); REQ-005 hard cut exact maxLength incl. emoji, whitespace-only prefix; REQ-006 RangeError for 0,-1,1.5,NaN,Infinity, < ellipsis length (astral ellipsis counted 1), even for short input; REQ-007 tests file. Added one regression test for boundary at the budget index. Only test file changed.\n**Execution evidence**: `npm run verify` at a5324cc exit 0; 14 tests pass, 0 fail, 0 skipped. Coverage: lines 100%, branches 94.44% (truncate.ts line 21, defensive `?? ''`).\n**Defects and questions**: none.\n**Remaining work**: none."
-    },
-    {
-      "stage": "scan",
-      "sha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
-      "jobId": "3-22",
-      "runId": 51502545105,
-      "summary": "CodeQL, dependency audit, and secret scanning passed."
-    },
-    {
-      "stage": "security",
-      "sha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
-      "jobId": "3-23",
-      "runId": 51502958639,
-      "summary": "**Scope and evidence**: Diff 082f728..921ff41 (job 3-23, plan hash 43407eeb): only src/text/truncate.ts and test/text/truncate.test.ts changed. Scan evidence (CodeQL, dependency audit, secret scanning) recorded as passed at 921ff41. Manual read of full diff.\n**Review coverage**: authn/authz: not applicable (pure function). Injection/deserialization: not applicable (no eval, parsing, I/O). Secrets/data exposure: reviewed, none; error message contains only numeric ellipsis length. Dependencies: reviewed, no manifest/lockfile changes. Workflow trust boundaries: reviewed, no workflow, CI or controller files changed. DoS: reviewed; linear O(n) work, regex applied to single characters only, no backtracking risk; Array.from allocation proportional to input, inherent.\n**Findings**: none found in reviewed areas.\n**Outstanding work**: none.\n**Stop reason and handoff**: completed. Any new commit requires revalidation of scan evidence and diff."
-    }
-  ],
+  "evidence": [],
   "processedEvents": [
     "comment:8011286835",
     "comment:8012542468",
@@ -943,6 +906,10 @@
         "runnerMs": 54000,
         "credits": 0,
         "preempted": false
+      },
+      "acceptedResult": {
+        "outcome": "changes_requested",
+        "outputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f"
       }
     }
   ],
@@ -1022,6 +989,43 @@
       "resumePhase": "coding",
       "attempts": 0,
       "attemptedKeys": []
+    },
+    {
+      "id": "3-24",
+      "fingerprint": "c79e4bcdc3d9f34fcdb7e860e0635f06fb4959cad262a77d715f5b9708b6028f",
+      "job": {
+        "id": "3-24",
+        "stage": "validate",
+        "inputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
+        "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+        "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
+        "createdAt": "2026-12-24T03:50:44.122Z",
+        "runId": 51503903088,
+        "taskId": null,
+        "attempt": 1
+      },
+      "blocker": {
+        "category": "incomplete_work",
+        "scope": "repository",
+        "paths": [],
+        "constraint": "Required deterministic checks have not completed successfully",
+        "diagnostics": [
+          {
+            "tool": "platform",
+            "message": "tests: failure"
+          }
+        ],
+        "remedies": [
+          "Inspect the failed check and retry only within the bounded recovery budget"
+        ]
+      },
+      "action": "continue",
+      "status": "active",
+      "resumePhase": "validating",
+      "attempts": 1,
+      "attemptedKeys": [
+        "f4e1c7850f28b5a3640b9c1a57cd3084bf59572c1adf35bb32d09f7b1dc70d90"
+      ]
     }
   ],
   "amendmentHistory": [
@@ -1049,5 +1053,5 @@
     }
   ],
   "planVersion": 4,
-  "feedback": ""
+  "feedback": "Required checks failed or did not run: tests. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51503903088.\n\nRecovery 3-24: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"tests: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}"
 }
