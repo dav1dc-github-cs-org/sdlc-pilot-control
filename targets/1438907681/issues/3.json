@@ -128,11 +128,12 @@
     "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
     "planHash": "3180eba46ac6bccb02d088ce24869ee1cb7720d30a897633a8c23a94937297a1",
     "taskId": null,
-    "executionHash": "fda279dd3b72a791814bcb8d9e82fff7327b2ae0138f39fb02c87638bb607eba",
     "feedback": "",
     "attempt": 1,
     "createdAt": "2026-12-24T16:31:55.070Z",
-    "dispatchedAt": "2026-12-24T16:31:56.940Z"
+    "dispatchedAt": "2026-12-24T16:31:56.940Z",
+    "executionHash": "fda279dd3b72a791814bcb8d9e82fff7327b2ae0138f39fb02c87638bb607eba",
+    "runId": 51625478298
   },
   "evidence": [
     {
@@ -1389,13 +1390,12 @@
         "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
         "planHash": "3180eba46ac6bccb02d088ce24869ee1cb7720d30a897633a8c23a94937297a1",
         "createdAt": "2026-12-24T16:26:37.161Z",
+        "runId": 51624606074,
         "taskId": null,
-        "attempt": 1,
-        "runId": 51624606074
+        "attempt": 1
       },
       "persona": "sdlc-document",
       "observed": {
-        "runnerMs": 216000,
         "credits": 16.23304,
         "preempted": false,
         "creditLimit": 350,
@@ -1415,7 +1415,8 @@
               "cacheWriteTokens": 52445
             }
           ]
-        }
+        },
+        "runnerMs": 216000
       },
       "acceptedResult": {
         "outcome": "pass",
