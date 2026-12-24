@@ -7,7 +7,7 @@
   },
   "requester": "dav1dc-github",
   "request": "[Feature] Word-boundary text truncation\n\n## Objective\n\nAdd a `truncate` utility so callers can shorten text for previews and titles\nwithout cutting words in half. It complements the existing `slugify` helper in\n`src/text/`.\n\n## Acceptance Criteria\n\n1. `src/text/truncate.ts` exports\n   `truncate(input: string, maxLength: number, options?: { ellipsis?: string }): string`.\n   The default ellipsis is `…` (U+2026).\n2. Length is counted in Unicode code points, not UTF-16 code units, and the\n   result never splits a surrogate pair.\n3. When `input` is at most `maxLength` code points, it is returned unchanged.\n4. Otherwise, the result is at most `maxLength` code points, **including** the\n   ellipsis. It ends at the last whitespace boundary that fits, with trailing\n   whitespace removed, followed by the ellipsis.\n5. When no whitespace boundary fits, the first word is hard-cut so that the\n   result, including the ellipsis, is exactly `maxLength` code points.\n6. `truncate` throws a `RangeError` when `maxLength` is not a positive integer,\n   or is smaller than the ellipsis length in code points.\n7. `test/text/truncate.test.ts` covers each criterion above, including an\n   emoji or other astral character at the cut point and a custom ellipsis.\n\n## Constraints and Non-goals\n\n- No new runtime or development dependencies.\n- Do not change `src/text/slug.ts`, its tests, CI, `package.json` scripts, or the\n  coverage thresholds (80% lines, 70% branches).\n- Pure function: no I/O, locale lookups, or global state.\n- Grapheme-cluster awareness (combining marks, ZWJ sequences) is out of scope.\n\n## Context\n\n- Existing helper and test style: `src/text/slug.ts`, `test/text/slug.test.ts`.\n- Checks: `npm ci --ignore-scripts && npm run verify`.",
-  "phase": "coding",
+  "phase": "scanning",
   "baseSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
   "headSha": "a5324ccc02ce996a204f02af40b324e27ef21b8d",
   "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
@@ -102,26 +102,11 @@
         "REQ-007"
       ],
       "issueNumber": 8,
-      "completed": false
+      "completed": true
     }
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-18",
-    "stage": "code",
-    "inputSha": "a5324ccc02ce996a204f02af40b324e27ef21b8d",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
-    "taskId": "test-truncate",
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T03:21:48.539Z",
-    "dispatchedAt": "2026-12-24T03:21:49.960Z",
-    "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
-    "runId": 51499684784,
-    "costedRun": 51499684784
-  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -729,6 +714,10 @@
             }
           ]
         }
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "a5324ccc02ce996a204f02af40b324e27ef21b8d"
       }
     }
   ],
