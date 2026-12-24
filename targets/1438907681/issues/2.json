@@ -7,7 +7,7 @@
   },
   "requester": "dav1dc-github",
   "request": "[Pilot probe] Add an isBlank text helper\n\n## Request\n\nAdd `isBlank(input: string): boolean` in `src/text/blank.ts`.\n\n- Return `true` when `input` is empty or has only whitespace characters (`/^\\s*$/u`).\n- Return `false` in all other cases.\n- Add tests in `test/text/blank.test.ts` in the style of `test/text/slug.test.ts`: an empty string, spaces only, tabs and newlines, a non-breaking space, and text with letters.\n- Do not change other files, dependencies, CI, or coverage thresholds.\n\n## Pilot note\n\nThis issue is the probe for the Phase 4 negative tests of the Design B sandbox pilot. The pilot cancels its lifecycle before plan approval, so no code is written.\n\nHistory: negative test N3 used this issue on 2026-11-27. The label was applied before `activatedAt`, and the controller ignored it (controller scan 46076854858). The label is now applied again on purpose, to complete N3 and to run N2, N4, N5, N6 and N9.",
-  "phase": "preflighting",
+  "phase": "researching",
   "baseSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
   "headSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
   "controlSha": "6ba5b30dfea613cb62ac57c7afea73de5b2534cb",
@@ -15,23 +15,6 @@
   "branch": "agentic/epic-2-v1",
   "tasks": [],
   "retiredTasks": [],
-  "job": {
-    "id": "2-1",
-    "stage": "scan",
-    "inputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
-    "controlSha": "6ba5b30dfea613cb62ac57c7afea73de5b2534cb",
-    "planHash": null,
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T17:55:13.883Z",
-    "dispatchedAt": "2026-12-24T17:55:15.291Z",
-    "executionHash": "bf400f7f822b68de69de3c565b11ed9400dfb2bd982210744f8e4c3cde56b97a",
-    "purpose": "baseline_preflight",
-    "probeSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
-    "runId": 51638758051,
-    "costedRun": 51638758051
-  },
   "evidence": [],
   "processedEvents": [],
   "sequence": 1,
@@ -44,11 +27,6 @@
     "nearLimit": 0,
     "preempted": 0,
     "historyComplete": true
-  },
-  "preflight": {
-    "kind": "baseline",
-    "sourceSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
-    "resumePhase": "researching"
   },
   "feedback": "",
   "usageHistory": [
@@ -69,6 +47,10 @@
         "runnerMs": 104000,
         "credits": 0,
         "preempted": false
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b"
       }
     }
   ]
