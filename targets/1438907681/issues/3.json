@@ -107,7 +107,8 @@
         "REQ-006",
         "REQ-007"
       ],
-      "completed": false
+      "completed": false,
+      "issueNumber": 6
     }
   ],
   "retiredTasks": [],
