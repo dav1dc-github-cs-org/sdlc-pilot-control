@@ -71,7 +71,8 @@
     "executionHash": "c793605a4f989311caa555016af01c1f14bac6131dc693d92a09eb257e2f14fe",
     "feedback": "",
     "attempt": 1,
-    "createdAt": "2026-12-24T03:11:15.004Z"
+    "createdAt": "2026-12-24T03:11:15.004Z",
+    "dispatchedAt": "2026-12-24T03:11:16.638Z"
   },
   "evidence": [],
   "processedEvents": [
