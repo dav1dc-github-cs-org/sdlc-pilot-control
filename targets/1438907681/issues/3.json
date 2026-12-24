@@ -7,7 +7,7 @@
   },
   "requester": "dav1dc-github",
   "request": "[Feature] Word-boundary text truncation\n\n## Objective\n\nAdd a `truncate` utility so callers can shorten text for previews and titles\nwithout cutting words in half. It complements the existing `slugify` helper in\n`src/text/`.\n\n## Acceptance Criteria\n\n1. `src/text/truncate.ts` exports\n   `truncate(input: string, maxLength: number, options?: { ellipsis?: string }): string`.\n   The default ellipsis is `…` (U+2026).\n2. Length is counted in Unicode code points, not UTF-16 code units, and the\n   result never splits a surrogate pair.\n3. When `input` is at most `maxLength` code points, it is returned unchanged.\n4. Otherwise, the result is at most `maxLength` code points, **including** the\n   ellipsis. It ends at the last whitespace boundary that fits, with trailing\n   whitespace removed, followed by the ellipsis.\n5. When no whitespace boundary fits, the first word is hard-cut so that the\n   result, including the ellipsis, is exactly `maxLength` code points.\n6. `truncate` throws a `RangeError` when `maxLength` is not a positive integer,\n   or is smaller than the ellipsis length in code points.\n7. `test/text/truncate.test.ts` covers each criterion above, including an\n   emoji or other astral character at the cut point and a custom ellipsis.\n\n## Constraints and Non-goals\n\n- No new runtime or development dependencies.\n- Do not change `src/text/slug.ts`, its tests, CI, `package.json` scripts, or the\n  coverage thresholds (80% lines, 70% branches).\n- Pure function: no I/O, locale lookups, or global state.\n- Grapheme-cluster awareness (combining marks, ZWJ sequences) is out of scope.\n\n## Context\n\n- Existing helper and test style: `src/text/slug.ts`, `test/text/slug.test.ts`.\n- Checks: `npm ci --ignore-scripts && npm run verify`.",
-  "phase": "security",
+  "phase": "validating",
   "baseSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
   "headSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
   "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
@@ -107,21 +107,6 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-23",
-    "stage": "security",
-    "inputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T03:44:05.917Z",
-    "dispatchedAt": "2026-12-24T03:44:07.972Z",
-    "runId": 51502958639,
-    "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
-    "costedRun": 51502958639
-  },
   "evidence": [
     {
       "stage": "test",
@@ -136,6 +121,13 @@
       "jobId": "3-22",
       "runId": 51502545105,
       "summary": "CodeQL, dependency audit, and secret scanning passed."
+    },
+    {
+      "stage": "security",
+      "sha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
+      "jobId": "3-23",
+      "runId": 51502958639,
+      "summary": "**Scope and evidence**: Diff 082f728..921ff41 (job 3-23, plan hash 43407eeb): only src/text/truncate.ts and test/text/truncate.test.ts changed. Scan evidence (CodeQL, dependency audit, secret scanning) recorded as passed at 921ff41. Manual read of full diff.\n**Review coverage**: authn/authz: not applicable (pure function). Injection/deserialization: not applicable (no eval, parsing, I/O). Secrets/data exposure: reviewed, none; error message contains only numeric ellipsis length. Dependencies: reviewed, no manifest/lockfile changes. Workflow trust boundaries: reviewed, no workflow, CI or controller files changed. DoS: reviewed; linear O(n) work, regex applied to single characters only, no backtracking risk; Array.from allocation proportional to input, inherent.\n**Findings**: none found in reviewed areas.\n**Outstanding work**: none.\n**Stop reason and handoff**: completed. Any new commit requires revalidation of scan evidence and diff."
     }
   ],
   "processedEvents": [
@@ -913,6 +905,10 @@
             }
           ]
         }
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f"
       }
     }
   ],
