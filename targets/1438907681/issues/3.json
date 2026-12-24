@@ -88,7 +88,7 @@
         "REQ-008"
       ],
       "issueNumber": 9,
-      "completed": false
+      "completed": true
     },
     {
       "id": "test-truncate",
@@ -121,21 +121,6 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-31",
-    "stage": "code",
-    "inputSha": "ee789e7aa5ad271f8d9b3298fdf49ca23052d24b",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "3180eba46ac6bccb02d088ce24869ee1cb7720d30a897633a8c23a94937297a1",
-    "taskId": "implement-truncate",
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T16:01:19.247Z",
-    "dispatchedAt": "2026-12-24T16:01:21.377Z",
-    "executionHash": "fda279dd3b72a791814bcb8d9e82fff7327b2ae0138f39fb02c87638bb607eba",
-    "runId": 51620380352,
-    "costedRun": 51620380352
-  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -1172,6 +1157,10 @@
             }
           ]
         }
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "ee789e7aa5ad271f8d9b3298fdf49ca23052d24b"
       }
     }
   ],
