@@ -126,7 +126,7 @@
     "comment:8018166124",
     "comment:8018407929"
   ],
-  "sequence": 14,
+  "sequence": 15,
   "repairs": 0,
   "failures": 0,
   "spend": {
@@ -841,5 +841,17 @@
     }
   ],
   "planVersion": 4,
-  "feedback": ""
+  "feedback": "",
+  "job": {
+    "id": "3-15",
+    "stage": "integrate",
+    "inputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
+    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
+    "taskId": null,
+    "executionHash": "074dadd7ce6e71ec0349a3ba8539c11430ce15c338dc3588895276d170b13d9b",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-24T03:09:40.651Z"
+  }
 }
