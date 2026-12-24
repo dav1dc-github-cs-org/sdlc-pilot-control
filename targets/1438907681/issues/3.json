@@ -114,11 +114,12 @@
     "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
     "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
     "taskId": null,
-    "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
     "feedback": "Required checks failed or did not run: tests. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51504216607.\n\nRecovery 3-24: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"tests: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
     "attempt": 1,
     "createdAt": "2026-12-24T03:55:00.130Z",
-    "dispatchedAt": "2026-12-24T03:55:01.763Z"
+    "dispatchedAt": "2026-12-24T03:55:01.763Z",
+    "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
+    "runId": 51504502358
   },
   "evidence": [],
   "processedEvents": [
@@ -933,15 +934,15 @@
         "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
         "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
         "createdAt": "2026-12-24T03:52:56.679Z",
+        "runId": 51504216607,
         "taskId": null,
-        "attempt": 1,
-        "runId": 51504216607
+        "attempt": 1
       },
       "persona": null,
       "observed": {
-        "runnerMs": 60000,
         "credits": 0,
-        "preempted": false
+        "preempted": false,
+        "runnerMs": 60000
       },
       "acceptedResult": {
         "outcome": "changes_requested",
