@@ -123,6 +123,18 @@
     7,
     8
   ],
+  "job": {
+    "id": "3-31",
+    "stage": "code",
+    "inputSha": "ee789e7aa5ad271f8d9b3298fdf49ca23052d24b",
+    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+    "planHash": "3180eba46ac6bccb02d088ce24869ee1cb7720d30a897633a8c23a94937297a1",
+    "taskId": "implement-truncate",
+    "executionHash": "fda279dd3b72a791814bcb8d9e82fff7327b2ae0138f39fb02c87638bb607eba",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-24T16:01:19.247Z"
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -139,7 +151,7 @@
     "comment:8036461496",
     "comment:8038425199"
   ],
-  "sequence": 30,
+  "sequence": 31,
   "repairs": 0,
   "failures": 0,
   "spend": {
