@@ -113,6 +113,18 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
+  "job": {
+    "id": "3-12",
+    "stage": "code",
+    "inputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
+    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+    "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
+    "taskId": "test-truncate",
+    "executionHash": "3a45ccc4457ca8d742db308de16783d705b11c29cf577c32b0c3f65e6c0d6e6f",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-24T00:53:18.469Z"
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -121,7 +133,7 @@
     "comment:8014441367",
     "comment:8014444106"
   ],
-  "sequence": 11,
+  "sequence": 12,
   "repairs": 0,
   "failures": 0,
   "spend": {
