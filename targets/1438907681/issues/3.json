@@ -7,9 +7,9 @@
   },
   "requester": "dav1dc-github",
   "request": "[Feature] Word-boundary text truncation\n\n## Objective\n\nAdd a `truncate` utility so callers can shorten text for previews and titles\nwithout cutting words in half. It complements the existing `slugify` helper in\n`src/text/`.\n\n## Acceptance Criteria\n\n1. `src/text/truncate.ts` exports\n   `truncate(input: string, maxLength: number, options?: { ellipsis?: string }): string`.\n   The default ellipsis is `…` (U+2026).\n2. Length is counted in Unicode code points, not UTF-16 code units, and the\n   result never splits a surrogate pair.\n3. When `input` is at most `maxLength` code points, it is returned unchanged.\n4. Otherwise, the result is at most `maxLength` code points, **including** the\n   ellipsis. It ends at the last whitespace boundary that fits, with trailing\n   whitespace removed, followed by the ellipsis.\n5. When no whitespace boundary fits, the first word is hard-cut so that the\n   result, including the ellipsis, is exactly `maxLength` code points.\n6. `truncate` throws a `RangeError` when `maxLength` is not a positive integer,\n   or is smaller than the ellipsis length in code points.\n7. `test/text/truncate.test.ts` covers each criterion above, including an\n   emoji or other astral character at the cut point and a custom ellipsis.\n\n## Constraints and Non-goals\n\n- No new runtime or development dependencies.\n- Do not change `src/text/slug.ts`, its tests, CI, `package.json` scripts, or the\n  coverage thresholds (80% lines, 70% branches).\n- Pure function: no I/O, locale lookups, or global state.\n- Grapheme-cluster awareness (combining marks, ZWJ sequences) is out of scope.\n\n## Context\n\n- Existing helper and test style: `src/text/slug.ts`, `test/text/slug.test.ts`.\n- Checks: `npm ci --ignore-scripts && npm run verify`.",
-  "phase": "testing",
+  "phase": "scanning",
   "baseSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-  "headSha": "a5324ccc02ce996a204f02af40b324e27ef21b8d",
+  "headSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
   "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
   "baseBranch": "main",
   "branch": "agentic/epic-3-v4",
@@ -107,35 +107,13 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-21",
-    "stage": "test",
-    "inputSha": "a5324ccc02ce996a204f02af40b324e27ef21b8d",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T03:35:09.406Z",
-    "dispatchedAt": "2026-12-24T03:35:11.882Z",
-    "runId": 51501672116,
-    "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
-    "costedRun": 51501672116
-  },
   "evidence": [
     {
-      "stage": "scan",
-      "sha": "a5324ccc02ce996a204f02af40b324e27ef21b8d",
-      "jobId": "3-19",
-      "runId": 51500532493,
-      "summary": "CodeQL, dependency audit, and secret scanning passed."
-    },
-    {
-      "stage": "security",
-      "sha": "a5324ccc02ce996a204f02af40b324e27ef21b8d",
-      "jobId": "3-20",
-      "runId": 51500919797,
-      "summary": "**Scope and evidence**: Reviewed diff 082f728..a5324cc (src/text/truncate.ts, test/text/truncate.test.ts; no manifest, CI, workflow, or lockfile changes). Scan job 3-19 (run 51500532493) covers a5324cc: CodeQL, dependency audit, secret scanning passed. Read both files directly.\n**Review coverage**: Injection: not applicable (pure string function, no eval/regex built from input; fixed /\\s/u on single chars, no ReDoS). AuthN/authz: not applicable. Deserialization: not applicable. Secrets/data exposure: reviewed, none; RangeError message includes only a computed integer. Dependencies: reviewed, none added. Workflow trust boundaries: not applicable, no workflow changes. Resource use: reviewed; linear time/memory in input length, caller controls input size.\n**Findings**: none found in reviewed areas.\n**Outstanding work**: none.\n**Stop reason and handoff**: completed. A new source commit requires revalidation; this pass is not proof of safety."
+      "stage": "test",
+      "sha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
+      "jobId": "3-21",
+      "runId": 51501672116,
+      "summary": "**Coverage map**: REQ-001 export/default '...' (default tests); REQ-002 code points/no split surrogates (emoji tests, hard cut at astral); REQ-003 unchanged short/exact input; REQ-004 boundary cut, trailing whitespace trimmed, custom ellipsis, boundary exactly at budget (added); REQ-005 hard cut exact maxLength incl. emoji, whitespace-only prefix; REQ-006 RangeError for 0,-1,1.5,NaN,Infinity, < ellipsis length (astral ellipsis counted 1), even for short input; REQ-007 tests file. Added one regression test for boundary at the budget index. Only test file changed.\n**Execution evidence**: `npm run verify` at a5324cc exit 0; 14 tests pass, 0 fail, 0 skipped. Coverage: lines 100%, branches 94.44% (truncate.ts line 21, defensive `?? ''`).\n**Defects and questions**: none.\n**Remaining work**: none."
     }
   ],
   "processedEvents": [
@@ -849,6 +827,10 @@
             }
           ]
         }
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f"
       }
     }
   ],
