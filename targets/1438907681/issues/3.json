@@ -7,7 +7,7 @@
   },
   "requester": "dav1dc-github",
   "request": "[Feature] Word-boundary text truncation\n\n## Objective\n\nAdd a `truncate` utility so callers can shorten text for previews and titles\nwithout cutting words in half. It complements the existing `slugify` helper in\n`src/text/`.\n\n## Acceptance Criteria\n\n1. `src/text/truncate.ts` exports\n   `truncate(input: string, maxLength: number, options?: { ellipsis?: string }): string`.\n   The default ellipsis is `…` (U+2026).\n2. Length is counted in Unicode code points, not UTF-16 code units, and the\n   result never splits a surrogate pair.\n3. When `input` is at most `maxLength` code points, it is returned unchanged.\n4. Otherwise, the result is at most `maxLength` code points, **including** the\n   ellipsis. It ends at the last whitespace boundary that fits, with trailing\n   whitespace removed, followed by the ellipsis.\n5. When no whitespace boundary fits, the first word is hard-cut so that the\n   result, including the ellipsis, is exactly `maxLength` code points.\n6. `truncate` throws a `RangeError` when `maxLength` is not a positive integer,\n   or is smaller than the ellipsis length in code points.\n7. `test/text/truncate.test.ts` covers each criterion above, including an\n   emoji or other astral character at the cut point and a custom ellipsis.\n\n## Constraints and Non-goals\n\n- No new runtime or development dependencies.\n- Do not change `src/text/slug.ts`, its tests, CI, `package.json` scripts, or the\n  coverage thresholds (80% lines, 70% branches).\n- Pure function: no I/O, locale lookups, or global state.\n- Grapheme-cluster awareness (combining marks, ZWJ sequences) is out of scope.\n\n## Context\n\n- Existing helper and test style: `src/text/slug.ts`, `test/text/slug.test.ts`.\n- Checks: `npm ci --ignore-scripts && npm run verify`.",
-  "phase": "testing",
+  "phase": "validating",
   "baseSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
   "headSha": "fedf89bd2804af8426cdd2e256605b5de1987ba9",
   "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
@@ -121,21 +121,6 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-35",
-    "stage": "test",
-    "inputSha": "fedf89bd2804af8426cdd2e256605b5de1987ba9",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "3180eba46ac6bccb02d088ce24869ee1cb7720d30a897633a8c23a94937297a1",
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T16:18:44.598Z",
-    "dispatchedAt": "2026-12-24T16:18:46.263Z",
-    "runId": 51623296033,
-    "executionHash": "fda279dd3b72a791814bcb8d9e82fff7327b2ae0138f39fb02c87638bb607eba",
-    "costedRun": 51623296033
-  },
   "evidence": [
     {
       "stage": "scan",
@@ -150,6 +135,13 @@
       "jobId": "3-34",
       "runId": 51622457017,
       "summary": "**Scope and evidence**: Reviewed diff 082f728..fedf89b (src/text/truncate.ts, test/text/truncate.test.ts only; 2 files) at the job input SHA. Scan evidence (job 3-33, run 51621970912: CodeQL, dependency audit, secret scanning passed) is bound to fedf89b. npm run verify passed locally with 100% coverage.\n**Review coverage**: injection/ReDoS - reviewed (single-char /\\s/u test, linear loop, no dynamic regex/eval); authn/authz, secrets, data exposure, deserialization - not applicable (pure string function, no I/O or globals); dependencies - reviewed, no manifest/lockfile changes; workflow trust boundaries - not applicable, no .github or protected-path changes; resource use - reviewed (O(n) in input, caller-controlled).\n**Findings**: none found in reviewed areas.\n**Outstanding work**: none.\n**Stop reason and handoff**: completed; any new commit requires revalidation."
+    },
+    {
+      "stage": "test",
+      "sha": "fedf89bd2804af8426cdd2e256605b5de1987ba9",
+      "jobId": "3-35",
+      "runId": 51623296033,
+      "summary": "**Coverage map**: Existing test/text/truncate.test.ts (11 tests) maps to every criterion: signature/default '...' (default-ellipsis cut), code-point counting (emoji inputs), unchanged short input (exact-length boundary), over-length whitespace cut incl. multi-space trimming and custom ellipsis, hard-cut incl. astral char and whitespace-only prefix, RangeError (0, negative, 1.5, NaN, Infinity, < ellipsis, astral ellipsis counted as 1), boundary at budget. No new tests needed; no production defect found.\n**Execution evidence**: `npm run verify` in source/ at fedf89b: exit 0, 14 tests pass/0 fail/0 skipped; coverage 100% stmts/branch/funcs/lines.\n**Defects and questions**: none. Note: plan uses '...' default per approved revision.\n**Remaining work**: none."
     }
   ],
   "processedEvents": [
@@ -1333,6 +1325,10 @@
             }
           ]
         }
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "fedf89bd2804af8426cdd2e256605b5de1987ba9"
       }
     }
   ],
