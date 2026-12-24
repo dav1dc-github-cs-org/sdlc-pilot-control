@@ -117,7 +117,8 @@
     "executionHash": "1b71afc4c891f96ee96ead88efcf7f9a94c112687d05353ef7c3e52f18522e4a",
     "feedback": "Required checks failed or did not run: tests. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/51503903088.\n\nRecovery 3-24: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"tests: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
     "attempt": 1,
-    "createdAt": "2026-12-24T03:52:56.679Z"
+    "createdAt": "2026-12-24T03:52:56.679Z",
+    "dispatchedAt": "2026-12-24T03:52:58.475Z"
   },
   "evidence": [],
   "processedEvents": [
