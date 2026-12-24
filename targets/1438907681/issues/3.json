@@ -101,7 +101,8 @@
       "requirementIds": [
         "REQ-007"
       ],
-      "completed": false
+      "completed": false,
+      "issueNumber": 8
     }
   ],
   "retiredTasks": [
