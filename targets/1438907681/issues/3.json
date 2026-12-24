@@ -53,8 +53,28 @@
       ]
     }
   },
+  "approval": {
+    "actor": "dav1dc-github",
+    "commentId": 8014444106,
+    "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
+    "at": "2026-12-24T00:24:40Z"
+  },
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "3-10",
+    "stage": "decompose",
+    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+    "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
+    "taskId": null,
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-24T00:42:07.036Z",
+    "dispatchedAt": "2026-12-24T00:42:08.688Z",
+    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
+    "runId": 51475451176
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -355,24 +375,5 @@
     }
   ],
   "planVersion": 2,
-  "feedback": "",
-  "approval": {
-    "actor": "dav1dc-github",
-    "commentId": 8014444106,
-    "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
-    "at": "2026-12-24T00:24:40Z"
-  },
-  "job": {
-    "id": "3-10",
-    "stage": "decompose",
-    "inputSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
-    "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
-    "taskId": null,
-    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T00:42:07.036Z",
-    "dispatchedAt": "2026-12-24T00:42:08.688Z"
-  }
+  "feedback": ""
 }
