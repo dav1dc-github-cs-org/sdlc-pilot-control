@@ -7,7 +7,7 @@
   },
   "requester": "dav1dc-github",
   "request": "[Pilot probe] Add an isBlank text helper\n\n## Request\n\nAdd `isBlank(input: string): boolean` in `src/text/blank.ts`.\n\n- Return `true` when `input` is empty or has only whitespace characters (`/^\\s*$/u`).\n- Return `false` in all other cases.\n- Add tests in `test/text/blank.test.ts` in the style of `test/text/slug.test.ts`: an empty string, spaces only, tabs and newlines, a non-breaking space, and text with letters.\n- Do not change other files, dependencies, CI, or coverage thresholds.\n\n## Pilot note\n\nThis issue is the probe for the Phase 4 negative tests of the Design B sandbox pilot. The pilot cancels its lifecycle before plan approval, so no code is written.\n\nHistory: negative test N3 used this issue on 2026-11-27. The label was applied before `activatedAt`, and the controller ignored it (controller scan 46076854858). The label is now applied again on purpose, to complete N3 and to run N2, N4, N5, N6 and N9.",
-  "phase": "researching",
+  "phase": "awaiting_approval",
   "baseSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
   "headSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
   "controlSha": "6ba5b30dfea613cb62ac57c7afea73de5b2534cb",
@@ -15,21 +15,6 @@
   "branch": "agentic/epic-2-v1",
   "tasks": [],
   "retiredTasks": [],
-  "job": {
-    "id": "2-2",
-    "stage": "research",
-    "inputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
-    "controlSha": "6ba5b30dfea613cb62ac57c7afea73de5b2534cb",
-    "planHash": null,
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T17:58:02.916Z",
-    "dispatchedAt": "2026-12-24T17:58:04.244Z",
-    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
-    "runId": 51639174262,
-    "costedRun": 51639174262
-  },
   "evidence": [],
   "processedEvents": [],
   "sequence": 2,
@@ -105,8 +90,37 @@
             }
           ]
         }
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b"
       }
     }
   ],
-  "feedback": ""
+  "feedback": "",
+  "planVersion": 1,
+  "plan": {
+    "version": 1,
+    "body": "# Plan: add `isBlank` text helper\n\n## Technology and Architecture Decision\n1. **Application baseline**: Extension of an existing TypeScript (ESM, Node >=24.8, native `node:test`, c8 coverage) app. `src/text/` holds `slug.ts` and `truncate.ts`; tests live in `test/text/`. No new stack.\n2. **Requirements** (hard): `isBlank(input: string): boolean` in `src/text/blank.ts`; true iff `/^\\s*$/u` matches; tests in `test/text/blank.test.ts` in the style of `slug.test.ts` covering empty, spaces, tabs/newlines, non-breaking space, text with letters; no other files, dependencies, CI or coverage threshold changes.\n3. **Options**: (a) regex `/^\\s*$/u.test(input)` as specified (chosen); (b) `input.trim().length === 0` (equivalent but departs from the stated regex). Only (a) matches the request exactly.\n4. **Recommendation**: Option (a). Named export, pure function, no dependencies. Note `\\s` with the `u` flag matches U+00A0, so the non-breaking-space case returns `true`.\n5. **Pipeline compatibility**: `supported`. `src/text/blank.ts` matches `src/**/*.ts` and is not protected (`src/*.ts` only covers top-level files); `test/text/blank.test.ts` matches `test/**/*.test.ts`; baseline tests slug/truncate are untouched. `npm run verify` (typecheck + c8 80/70) is unaffected as the function is fully covered.\n6. **Prerequisites**: none.\n\n## Implementation\n`src/text/blank.ts`:\n```ts\nexport function isBlank(input: string): boolean {\n  return /^\\s*$/u.test(input);\n}\n```\n`test/text/blank.test.ts` (imports `../../src/text/blank.ts`, `node:test`, `node:assert/strict`): cases for `''`, `'   '`, `'\\t\\n\\r'`, `'\\u00a0'` (all true), and `'  a  '`/`'hello'` (false).\n\n## Non-goals\nNo changes to other files, dependencies, CI, or coverage thresholds.\n\n## Security risks\nRegex is linear with no nested quantifiers (no ReDoS). No I/O.\n\n## Validation\n`npm run verify` in the target.\n\n## Evidence consulted\n`.sdlc-context.json`, `src/text/slug.ts`, `test/text/slug.test.ts`, `package.json`, policy paths.\n\n## Unresolved questions\nNone.",
+    "policy": {
+      "allowTaskSplits": false,
+      "vendorSecurityPatches": [],
+      "dependencies": [],
+      "requirements": [
+        {
+          "id": "REQ-001",
+          "text": "Add isBlank(input: string): boolean in src/text/blank.ts returning true when input is empty or only whitespace (/^\\s*$/u) and false otherwise."
+        },
+        {
+          "id": "REQ-002",
+          "text": "Add tests in test/text/blank.test.ts in the style of test/text/slug.test.ts covering an empty string, spaces only, tabs and newlines, a non-breaking space, and text with letters."
+        },
+        {
+          "id": "REQ-003",
+          "text": "Do not change other files, dependencies, CI, or coverage thresholds."
+        }
+      ]
+    },
+    "hash": "b0d826fcc3711f57692e3e797d4c897b1986d9a202818c62f48b832765aeb606"
+  }
 }
