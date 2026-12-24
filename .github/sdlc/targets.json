@@ -8,7 +8,7 @@
       "activatedAt": "2026-11-27T21:56:52Z",
       "intake": {
         "workflow": ".github/workflows/sdlc-intake.yml",
-        "receiptRef": "5fad62976806fd88335cded0415b98520d8ee15a"
+        "receiptRef": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38"
       }
     }
   ]
