@@ -7,7 +7,7 @@
   },
   "requester": "dav1dc-github",
   "request": "[Feature] Word-boundary text truncation\n\n## Objective\n\nAdd a `truncate` utility so callers can shorten text for previews and titles\nwithout cutting words in half. It complements the existing `slugify` helper in\n`src/text/`.\n\n## Acceptance Criteria\n\n1. `src/text/truncate.ts` exports\n   `truncate(input: string, maxLength: number, options?: { ellipsis?: string }): string`.\n   The default ellipsis is `…` (U+2026).\n2. Length is counted in Unicode code points, not UTF-16 code units, and the\n   result never splits a surrogate pair.\n3. When `input` is at most `maxLength` code points, it is returned unchanged.\n4. Otherwise, the result is at most `maxLength` code points, **including** the\n   ellipsis. It ends at the last whitespace boundary that fits, with trailing\n   whitespace removed, followed by the ellipsis.\n5. When no whitespace boundary fits, the first word is hard-cut so that the\n   result, including the ellipsis, is exactly `maxLength` code points.\n6. `truncate` throws a `RangeError` when `maxLength` is not a positive integer,\n   or is smaller than the ellipsis length in code points.\n7. `test/text/truncate.test.ts` covers each criterion above, including an\n   emoji or other astral character at the cut point and a custom ellipsis.\n\n## Constraints and Non-goals\n\n- No new runtime or development dependencies.\n- Do not change `src/text/slug.ts`, its tests, CI, `package.json` scripts, or the\n  coverage thresholds (80% lines, 70% branches).\n- Pure function: no I/O, locale lookups, or global state.\n- Grapheme-cluster awareness (combining marks, ZWJ sequences) is out of scope.\n\n## Context\n\n- Existing helper and test style: `src/text/slug.ts`, `test/text/slug.test.ts`.\n- Checks: `npm ci --ignore-scripts && npm run verify`.",
-  "phase": "documenting",
+  "phase": "reviewing",
   "baseSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
   "headSha": "fedf89bd2804af8426cdd2e256605b5de1987ba9",
   "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
@@ -121,21 +121,6 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-37",
-    "stage": "document",
-    "inputSha": "fedf89bd2804af8426cdd2e256605b5de1987ba9",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "3180eba46ac6bccb02d088ce24869ee1cb7720d30a897633a8c23a94937297a1",
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T16:26:37.161Z",
-    "dispatchedAt": "2026-12-24T16:26:39.095Z",
-    "runId": 51624606074,
-    "executionHash": "fda279dd3b72a791814bcb8d9e82fff7327b2ae0138f39fb02c87638bb607eba",
-    "costedRun": 51624606074
-  },
   "evidence": [
     {
       "stage": "scan",
@@ -164,6 +149,13 @@
       "jobId": "3-36",
       "runId": 51624190432,
       "summary": "Baseline and candidate test suites passed; candidate coverage meets the fixed thresholds and non-regression requirement."
+    },
+    {
+      "stage": "document",
+      "sha": "fedf89bd2804af8426cdd2e256605b5de1987ba9",
+      "jobId": "3-37",
+      "runId": 51624606074,
+      "summary": "Reviewed source/README.md, which describes the text utilities only generally (no per-function list). The approved plan says README and docs stay unchanged; the truncate feature (src/text/truncate.ts) needs no doc update. No files changed."
     }
   ],
   "processedEvents": [
@@ -1411,6 +1403,10 @@
             }
           ]
         }
+      },
+      "acceptedResult": {
+        "outcome": "pass",
+        "outputSha": "fedf89bd2804af8426cdd2e256605b5de1987ba9"
       }
     }
   ],
