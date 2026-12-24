@@ -107,6 +107,21 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
+  "job": {
+    "id": "3-28",
+    "stage": "research",
+    "inputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
+    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
+    "taskId": null,
+    "feedback": "Keep REQ-001 through REQ-007 byte-for-byte as approved in plan v4, including the default ellipsis \"...\" (three ASCII dots). Add REQ-008: \"src/text/truncate.ts has no unreachable branch and no coverage-ignore comment, so branch coverage does not drop below the baseline (100% branches).\" Map REQ-008 to the implement-truncate task. Reason: the validate gate failed with \"branches coverage regressed from 100% to 94.44%\", because the \"?? ''\" fallback at src/text/truncate.ts line 21 cannot run: the loop index never exceeds budget, which is less than chars.length. Remove that fallback without a new runtime branch, for example with a non-null assertion. Do not add c8, v8 or node:coverage ignore comments. Keep all existing tests, and confirm that npm run verify reports 100% branch coverage. Also add this note to the plan, with no new requirement: \"Documentation: README.md and docs stay unchanged, because the README describes the utilities only in general terms. Tests: the existing tests cover every requirement after the fallback is removed, so the test stage adds no tests unless it finds a requirement that no test covers.\" Reason for the note: only a few of the 40 lifecycle jobs remain, and each documentation or test change runs the gates again.",
+    "attempt": 1,
+    "createdAt": "2026-12-24T14:44:08.763Z",
+    "dispatchedAt": "2026-12-24T14:44:10.396Z",
+    "executionHash": "d28fc6cbd4586d52da425ca8853c89684910d563b86644bcfe0be7d8caed8690",
+    "purpose": "amendment",
+    "runId": 51607409075
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -1119,43 +1134,6 @@
       ]
     }
   ],
-  "amendmentHistory": [
-    {
-      "version": 3,
-      "sourceSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
-      "targetSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-      "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-      "planHash": "4e8896e12ff90b6de798bfd238ca1e9a0ab62ee7fcc318a1ac1c5a954875134a",
-      "decision": "rejected",
-      "actor": "dav1dc-github",
-      "commentId": 8018140573,
-      "at": "2026-12-24T02:49:59Z"
-    },
-    {
-      "version": 4,
-      "sourceSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
-      "targetSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-      "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-      "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
-      "decision": "approved",
-      "actor": "dav1dc-github",
-      "commentId": 8018407929,
-      "at": "2026-12-24T03:00:52Z"
-    },
-    {
-      "version": 5,
-      "sourceSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
-      "targetSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
-      "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-      "planHash": "4e12e82b33caa188ee0fee5b6cd7b95e2228344da516474a4e6533da1ab53355",
-      "decision": "rejected",
-      "actor": "dav1dc-github",
-      "commentId": 8036204348,
-      "at": "2026-12-24T14:27:57Z"
-    }
-  ],
-  "planVersion": 6,
-  "feedback": "Keep REQ-001 through REQ-007 byte-for-byte as approved in plan v4, including the default ellipsis \"...\" (three ASCII dots). Add REQ-008: \"src/text/truncate.ts has no unreachable branch and no coverage-ignore comment, so branch coverage does not drop below the baseline (100% branches).\" Map REQ-008 to the implement-truncate task. Reason: the validate gate failed with \"branches coverage regressed from 100% to 94.44%\", because the \"?? ''\" fallback at src/text/truncate.ts line 21 cannot run: the loop index never exceeds budget, which is less than chars.length. Remove that fallback without a new runtime branch, for example with a non-null assertion. Do not add c8, v8 or node:coverage ignore comments. Keep all existing tests, and confirm that npm run verify reports 100% branch coverage. Also add this note to the plan, with no new requirement: \"Documentation: README.md and docs stay unchanged, because the README describes the utilities only in general terms. Tests: the existing tests cover every requirement after the fallback is removed, so the test stage adds no tests unless it finds a requirement that no test covers.\" Reason for the note: only a few of the 40 lifecycle jobs remain, and each documentation or test change runs the gates again.",
   "amendment": {
     "version": 6,
     "baseSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
@@ -1259,18 +1237,41 @@
     "requiredMaintainer": false,
     "status": "researching"
   },
-  "job": {
-    "id": "3-28",
-    "stage": "research",
-    "inputSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
-    "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
-    "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
-    "taskId": null,
-    "executionHash": "d28fc6cbd4586d52da425ca8853c89684910d563b86644bcfe0be7d8caed8690",
-    "purpose": "amendment",
-    "feedback": "Keep REQ-001 through REQ-007 byte-for-byte as approved in plan v4, including the default ellipsis \"...\" (three ASCII dots). Add REQ-008: \"src/text/truncate.ts has no unreachable branch and no coverage-ignore comment, so branch coverage does not drop below the baseline (100% branches).\" Map REQ-008 to the implement-truncate task. Reason: the validate gate failed with \"branches coverage regressed from 100% to 94.44%\", because the \"?? ''\" fallback at src/text/truncate.ts line 21 cannot run: the loop index never exceeds budget, which is less than chars.length. Remove that fallback without a new runtime branch, for example with a non-null assertion. Do not add c8, v8 or node:coverage ignore comments. Keep all existing tests, and confirm that npm run verify reports 100% branch coverage. Also add this note to the plan, with no new requirement: \"Documentation: README.md and docs stay unchanged, because the README describes the utilities only in general terms. Tests: the existing tests cover every requirement after the fallback is removed, so the test stage adds no tests unless it finds a requirement that no test covers.\" Reason for the note: only a few of the 40 lifecycle jobs remain, and each documentation or test change runs the gates again.",
-    "attempt": 1,
-    "createdAt": "2026-12-24T14:44:08.763Z",
-    "dispatchedAt": "2026-12-24T14:44:10.396Z"
-  }
+  "amendmentHistory": [
+    {
+      "version": 3,
+      "sourceSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
+      "targetSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+      "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+      "planHash": "4e8896e12ff90b6de798bfd238ca1e9a0ab62ee7fcc318a1ac1c5a954875134a",
+      "decision": "rejected",
+      "actor": "dav1dc-github",
+      "commentId": 8018140573,
+      "at": "2026-12-24T02:49:59Z"
+    },
+    {
+      "version": 4,
+      "sourceSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
+      "targetSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+      "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+      "planHash": "43407eeb9d021a2efabbe92d5048b59aaf0f8d0fe2314e716eac51c8ae3c0e84",
+      "decision": "approved",
+      "actor": "dav1dc-github",
+      "commentId": 8018407929,
+      "at": "2026-12-24T03:00:52Z"
+    },
+    {
+      "version": 5,
+      "sourceSha": "921ff41a1a32a9f12e0f31c98532281fd77a782f",
+      "targetSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
+      "controlSha": "1fc870bd4d7ae24d17b2e50f6fb291a9b81caf38",
+      "planHash": "4e12e82b33caa188ee0fee5b6cd7b95e2228344da516474a4e6533da1ab53355",
+      "decision": "rejected",
+      "actor": "dav1dc-github",
+      "commentId": 8036204348,
+      "at": "2026-12-24T14:27:57Z"
+    }
+  ],
+  "planVersion": 6,
+  "feedback": "Keep REQ-001 through REQ-007 byte-for-byte as approved in plan v4, including the default ellipsis \"...\" (three ASCII dots). Add REQ-008: \"src/text/truncate.ts has no unreachable branch and no coverage-ignore comment, so branch coverage does not drop below the baseline (100% branches).\" Map REQ-008 to the implement-truncate task. Reason: the validate gate failed with \"branches coverage regressed from 100% to 94.44%\", because the \"?? ''\" fallback at src/text/truncate.ts line 21 cannot run: the loop index never exceeds budget, which is less than chars.length. Remove that fallback without a new runtime branch, for example with a non-null assertion. Do not add c8, v8 or node:coverage ignore comments. Keep all existing tests, and confirm that npm run verify reports 100% branch coverage. Also add this note to the plan, with no new requirement: \"Documentation: README.md and docs stay unchanged, because the README describes the utilities only in general terms. Tests: the existing tests cover every requirement after the fallback is removed, so the test stage adds no tests unless it finds a requirement that no test covers.\" Reason for the note: only a few of the 40 lifecycle jobs remain, and each documentation or test change runs the gates again."
 }
