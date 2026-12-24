@@ -7,7 +7,7 @@
   },
   "requester": "dav1dc-github",
   "request": "[Feature] Word-boundary text truncation\n\n## Objective\n\nAdd a `truncate` utility so callers can shorten text for previews and titles\nwithout cutting words in half. It complements the existing `slugify` helper in\n`src/text/`.\n\n## Acceptance Criteria\n\n1. `src/text/truncate.ts` exports\n   `truncate(input: string, maxLength: number, options?: { ellipsis?: string }): string`.\n   The default ellipsis is `…` (U+2026).\n2. Length is counted in Unicode code points, not UTF-16 code units, and the\n   result never splits a surrogate pair.\n3. When `input` is at most `maxLength` code points, it is returned unchanged.\n4. Otherwise, the result is at most `maxLength` code points, **including** the\n   ellipsis. It ends at the last whitespace boundary that fits, with trailing\n   whitespace removed, followed by the ellipsis.\n5. When no whitespace boundary fits, the first word is hard-cut so that the\n   result, including the ellipsis, is exactly `maxLength` code points.\n6. `truncate` throws a `RangeError` when `maxLength` is not a positive integer,\n   or is smaller than the ellipsis length in code points.\n7. `test/text/truncate.test.ts` covers each criterion above, including an\n   emoji or other astral character at the cut point and a custom ellipsis.\n\n## Constraints and Non-goals\n\n- No new runtime or development dependencies.\n- Do not change `src/text/slug.ts`, its tests, CI, `package.json` scripts, or the\n  coverage thresholds (80% lines, 70% branches).\n- Pure function: no I/O, locale lookups, or global state.\n- Grapheme-cluster awareness (combining marks, ZWJ sequences) is out of scope.\n\n## Context\n\n- Existing helper and test style: `src/text/slug.ts`, `test/text/slug.test.ts`.\n- Checks: `npm ci --ignore-scripts && npm run verify`.",
-  "phase": "coding",
+  "phase": "blocked",
   "baseSha": "082f728bb45bdcd35a75d6e2a91b79f02587643e",
   "headSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
   "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
@@ -108,26 +108,12 @@
         "REQ-007"
       ],
       "issueNumber": 6,
-      "completed": false
+      "completed": false,
+      "blockedBy": "3-12"
     }
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "3-12",
-    "stage": "code",
-    "inputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
-    "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
-    "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
-    "taskId": "test-truncate",
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-24T00:53:18.469Z",
-    "dispatchedAt": "2026-12-24T00:53:20.365Z",
-    "runId": 51477214980,
-    "executionHash": "3a45ccc4457ca8d742db308de16783d705b11c29cf577c32b0c3f65e6c0d6e6f",
-    "costedRun": 51477214980
-  },
   "evidence": [],
   "processedEvents": [
     "comment:8011286835",
@@ -503,6 +489,10 @@
             }
           ]
         }
+      },
+      "acceptedResult": {
+        "outcome": "blocked",
+        "outputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9"
       }
     }
   ],
@@ -544,8 +534,48 @@
         "053e755b9b76e773861a4031e13109fcc4c3f1187a1f972632f5dffaadbbba18",
         "053e755b9b76e773861a4031e13109fcc4c3f1187a1f972632f5dffaadbbba18"
       ]
+    },
+    {
+      "id": "3-12",
+      "fingerprint": "c034d2bc16360e8a274881f8f85ff8450041f3fe3caa6c1c1b9b52d2858e1863",
+      "job": {
+        "id": "3-12",
+        "stage": "code",
+        "inputSha": "51980399fc9332587cbf1ee14ae686aaa82fe1d9",
+        "controlSha": "b3b1d794b14c5b5fb187d0d68e3acfeb6bc5723c",
+        "planHash": "14793cb0b02e406fca48fbd825bfd23c387acf5351a0b9c167b44a4a2eb88f7e",
+        "createdAt": "2026-12-24T00:53:18.469Z",
+        "runId": 51477214980,
+        "taskId": "test-truncate",
+        "attempt": 1
+      },
+      "blocker": {
+        "category": "capability_gap",
+        "scope": "task",
+        "paths": [
+          "test/text/truncate.test.ts"
+        ],
+        "constraint": "Required npm run verify cannot run: dependency install blocked by registry 403",
+        "diagnostics": [
+          {
+            "tool": "platform",
+            "message": "npm ci --ignore-scripts: 403 Forbidden fetching yargs-18.2.0.tgz; tsc not found"
+          }
+        ],
+        "remedies": [
+          "Allow registry access for npm ci and rerun the coding job",
+          "Let controller-side verify gate evaluate the existing change"
+        ]
+      },
+      "action": "prerequisite",
+      "status": "waiting_maintainer",
+      "resumePhase": "coding",
+      "attempts": 0,
+      "attemptedKeys": []
     }
   ],
   "planVersion": 2,
-  "feedback": ""
+  "feedback": "**Scope and changes**: task test-truncate at 51980399. Added source/test/text/truncate.test.ts (13 node:test cases). No other paths changed; implementation from implement-truncate untouched.\n**Acceptance and evidence**: `node --test test/text/truncate.test.ts` in source/: 13/13 pass (default ellipsis, unchanged/exact input, boundary cut with multiple trailing spaces, custom/empty/astral ellipsis, hard-cut with emoji and no lone surrogates, whitespace-only prefix, maxLength==ellipsis, RangeError for 0/-1/1.5/NaN/Infinity/below-ellipsis). `worker.ts check` permitted the path.\n**Outstanding work**: `npm run verify` (tsc typecheck + c8 coverage) could not run: `npm ci --ignore-scripts` fails with 403 from the package registry, so tsc/c8 are absent. Typecheck and coverage thresholds are unverified.\n**Stop reason and handoff**: capability gap (registry access). Rerun `npm ci --ignore-scripts && npm run verify` where the registry is reachable.\n\nRecovery 3-12: {\"category\":\"capability_gap\",\"scope\":\"task\",\"paths\":[\"test/text/truncate.test.ts\"],\"constraint\":\"Required npm run verify cannot run: dependency install blocked by registry 403\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"npm ci --ignore-scripts: 403 Forbidden fetching yargs-18.2.0.tgz; tsc not found\"}],\"remedies\":[\"Allow registry access for npm ci and rerun the coding job\",\"Let controller-side verify gate evaluate the existing change\"]}",
+  "resumePhase": "coding",
+  "error": "Recovery 3-12 (waiting_maintainer): **Scope and changes**: task test-truncate at 51980399. Added source/test/text/truncate.test.ts (13 node:test cases). No other paths changed; implementation from implement-truncate untouched.\n**Acceptance and evidence**: `node --test test/text/truncate.test.ts` in source/: 13/13 pass (default ellipsis, unchanged/exact input, boundary cut with multiple trailing spaces, custom/empty/astral ellipsis, hard-cut with emoji and no lone surrogates, whitespace-only prefix, maxLength==ellipsis, RangeError for 0/-1/1.5/NaN/Infinity/below-ellipsis). `worker.ts check` permitted the path.\n**Outstanding work**: `npm run verify` (tsc typecheck + c8 coverage) could not run: `npm ci --ignore-scripts` fails with 403 from the package registry, so tsc/c8 are absent. Typecheck and coverage thresholds are unverified.\n**Stop reason and handoff**: capability gap (registry access). Rerun `npm ci --ignore-scripts && npm run verify` where the registry is reachable."
 }
