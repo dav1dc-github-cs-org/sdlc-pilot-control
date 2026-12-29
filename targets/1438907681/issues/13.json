@@ -217,7 +217,8 @@
     "executionHash": "a7cd6b3047553895925d4b5cf883f5a44ef51199df2112f3e628b94ce8a4886b",
     "feedback": "",
     "attempt": 1,
-    "createdAt": "2026-12-29T17:30:17.276Z"
+    "createdAt": "2026-12-29T17:30:17.276Z",
+    "dispatchedAt": "2026-12-29T17:30:18.773Z"
   },
   "evidence": [],
   "processedEvents": [
