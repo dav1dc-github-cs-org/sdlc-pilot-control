@@ -220,7 +220,8 @@
     "createdAt": "2026-12-29T18:08:12.138Z",
     "dispatchedAt": "2026-12-29T18:08:13.918Z",
     "runId": 52582244231,
-    "executionHash": "a7cd6b3047553895925d4b5cf883f5a44ef51199df2112f3e628b94ce8a4886b"
+    "executionHash": "a7cd6b3047553895925d4b5cf883f5a44ef51199df2112f3e628b94ce8a4886b",
+    "costedRun": 52582244231
   },
   "evidence": [
     {
@@ -238,9 +239,9 @@
   "repairs": 0,
   "failures": 0,
   "spend": {
-    "runs": 10,
-    "runnerMs": 2292000,
-    "credits": 196.31716,
+    "runs": 11,
+    "runnerMs": 2541000,
+    "credits": 219.63705,
     "nearLimit": 0,
     "preempted": 0,
     "models": [
@@ -621,6 +622,43 @@
       "acceptedResult": {
         "outcome": "pass",
         "outputSha": "da14900b0a99b5cc6523e3a3225f24ed2ebb0c47"
+      }
+    },
+    {
+      "job": {
+        "id": "13-11",
+        "stage": "security",
+        "inputSha": "da14900b0a99b5cc6523e3a3225f24ed2ebb0c47",
+        "controlSha": "c099672250ac24901e2a196ae0935856b6d57ee9",
+        "planHash": "f165f8c3302f4482cf14fb460ee8ee85fde1e51c2d69285b05427fcdb6bf69fc",
+        "createdAt": "2026-12-29T18:08:12.138Z",
+        "taskId": null,
+        "attempt": 1,
+        "runId": 52582244231
+      },
+      "persona": "sdlc-security",
+      "observed": {
+        "runnerMs": 249000,
+        "credits": 23.31989,
+        "preempted": false,
+        "creditLimit": 350,
+        "models": [
+          "claude-sonnet-5.5"
+        ],
+        "requestedModel": "auto",
+        "tokenUsage": {
+          "status": "available",
+          "models": [
+            {
+              "model": "claude-sonnet-5.5",
+              "requests": 11,
+              "inputTokens": 617,
+              "outputTokens": 3385,
+              "cacheReadTokens": 518874,
+              "cacheWriteTokens": 58491
+            }
+          ]
+        }
       }
     }
   ],
