@@ -215,11 +215,12 @@
     "controlSha": "c099672250ac24901e2a196ae0935856b6d57ee9",
     "planHash": "f165f8c3302f4482cf14fb460ee8ee85fde1e51c2d69285b05427fcdb6bf69fc",
     "taskId": null,
-    "executionHash": "a7cd6b3047553895925d4b5cf883f5a44ef51199df2112f3e628b94ce8a4886b",
     "feedback": "**Coverage map**: Criteria 1-18 are covered by existing test/pathfinding/{grid,search,presets,server}.test.ts (all pass). Derived case checked independently: every `visited` list must contain each cell at most once (criteria 6, 11: \"cells in the order they were expanded\", \"visited contains each cell that the algorithm can reach\").\n\n**Execution evidence**: `npm run verify` at headSha da14900: exit 0, 45 tests pass/0 fail/0 skip, 100% line/branch coverage. Ad-hoc script over presets (not committed) found a defect.\n\n**Defects**: A* (src/pathfinding/search.ts `weighted`) re-expands stale queue entries (no closed set / stale-entry skip), so a cell can appear in `visited` more than once. Reproduction: parse the `no-route` preset, `search('astar', grid, start, goal)`: visited.length = 67 but only 61 distinct cells (BFS and Dijkstra give 61). Expected: each reachable cell exactly once (61), so `visited.length` equals the number of distinct reachable cells and cells-explored stats are not inflated. Fix: skip a popped entry whose cell was already expanded (or whose priority is stale vs best g), and add a test asserting visited cells are unique for all algorithms on all presets and that no-route visited length equals the reachable count for each algorithm. Existing tests do not catch this (the enclosed 3x3 test is too small). No test changes were published; I did not alter production code.\n\n**Remaining work**: Fix A* duplicate expansion, then add the uniqueness regression test. Browser rendering/GUI (criteria 19-27) remain unverified by automation; human demo check pending.\n\nRecovery 13-12: {\"category\":\"candidate_defect\",\"scope\":\"task\",\"paths\":[\"src/pathfinding/search.ts\"],\"constraint\":\"search results' visited must list each expanded cell once; A* re-expands stale entries\",\"diagnostics\":[{\"tool\":\"tests\",\"message\":\"astar on no-route preset: visited.length 67 vs 61 distinct reachable cells\",\"path\":\"src/pathfinding/search.ts\"}],\"remedies\":[\"Skip popped queue entries for cells already expanded (closed set) in weighted()\",\"Skip stale entries whose priority exceeds best-known g plus heuristic\",\"Then add a regression test for visited uniqueness across presets and algorithms\"]}",
     "attempt": 1,
     "createdAt": "2026-12-29T18:19:52.003Z",
-    "dispatchedAt": "2026-12-29T18:19:54.470Z"
+    "dispatchedAt": "2026-12-29T18:19:54.470Z",
+    "executionHash": "a7cd6b3047553895925d4b5cf883f5a44ef51199df2112f3e628b94ce8a4886b",
+    "runId": 52584361882
   },
   "evidence": [],
   "processedEvents": [
@@ -663,13 +664,12 @@
         "controlSha": "c099672250ac24901e2a196ae0935856b6d57ee9",
         "planHash": "f165f8c3302f4482cf14fb460ee8ee85fde1e51c2d69285b05427fcdb6bf69fc",
         "createdAt": "2026-12-29T18:13:34.253Z",
+        "runId": 52583223361,
         "taskId": null,
-        "attempt": 1,
-        "runId": 52583223361
+        "attempt": 1
       },
       "persona": "sdlc-test",
       "observed": {
-        "runnerMs": 270000,
         "credits": 16.88959,
         "preempted": false,
         "creditLimit": 350,
@@ -689,7 +689,8 @@
               "cacheWriteTokens": 35326
             }
           ]
-        }
+        },
+        "runnerMs": 270000
       },
       "acceptedResult": {
         "outcome": "changes_requested",
@@ -697,8 +698,6 @@
       }
     }
   ],
-  "planVersion": 1,
-  "feedback": "**Coverage map**: Criteria 1-18 are covered by existing test/pathfinding/{grid,search,presets,server}.test.ts (all pass). Derived case checked independently: every `visited` list must contain each cell at most once (criteria 6, 11: \"cells in the order they were expanded\", \"visited contains each cell that the algorithm can reach\").\n\n**Execution evidence**: `npm run verify` at headSha da14900: exit 0, 45 tests pass/0 fail/0 skip, 100% line/branch coverage. Ad-hoc script over presets (not committed) found a defect.\n\n**Defects**: A* (src/pathfinding/search.ts `weighted`) re-expands stale queue entries (no closed set / stale-entry skip), so a cell can appear in `visited` more than once. Reproduction: parse the `no-route` preset, `search('astar', grid, start, goal)`: visited.length = 67 but only 61 distinct cells (BFS and Dijkstra give 61). Expected: each reachable cell exactly once (61), so `visited.length` equals the number of distinct reachable cells and cells-explored stats are not inflated. Fix: skip a popped entry whose cell was already expanded (or whose priority is stale vs best g), and add a test asserting visited cells are unique for all algorithms on all presets and that no-route visited length equals the reachable count for each algorithm. Existing tests do not catch this (the enclosed 3x3 test is too small). No test changes were published; I did not alter production code.\n\n**Remaining work**: Fix A* duplicate expansion, then add the uniqueness regression test. Browser rendering/GUI (criteria 19-27) remain unverified by automation; human demo check pending.\n\nRecovery 13-12: {\"category\":\"candidate_defect\",\"scope\":\"task\",\"paths\":[\"src/pathfinding/search.ts\"],\"constraint\":\"search results' visited must list each expanded cell once; A* re-expands stale entries\",\"diagnostics\":[{\"tool\":\"tests\",\"message\":\"astar on no-route preset: visited.length 67 vs 61 distinct reachable cells\",\"path\":\"src/pathfinding/search.ts\"}],\"remedies\":[\"Skip popped queue entries for cells already expanded (closed set) in weighted()\",\"Skip stale entries whose priority exceeds best-known g plus heuristic\",\"Then add a regression test for visited uniqueness across presets and algorithms\"]}",
   "recoveries": [
     {
       "id": "13-12",
@@ -742,5 +741,7 @@
         "a14c96b50eb50136829e1ff264d7425dcd5f1c5010e5b68d778a9d58c286a39e"
       ]
     }
-  ]
+  ],
+  "planVersion": 1,
+  "feedback": "**Coverage map**: Criteria 1-18 are covered by existing test/pathfinding/{grid,search,presets,server}.test.ts (all pass). Derived case checked independently: every `visited` list must contain each cell at most once (criteria 6, 11: \"cells in the order they were expanded\", \"visited contains each cell that the algorithm can reach\").\n\n**Execution evidence**: `npm run verify` at headSha da14900: exit 0, 45 tests pass/0 fail/0 skip, 100% line/branch coverage. Ad-hoc script over presets (not committed) found a defect.\n\n**Defects**: A* (src/pathfinding/search.ts `weighted`) re-expands stale queue entries (no closed set / stale-entry skip), so a cell can appear in `visited` more than once. Reproduction: parse the `no-route` preset, `search('astar', grid, start, goal)`: visited.length = 67 but only 61 distinct cells (BFS and Dijkstra give 61). Expected: each reachable cell exactly once (61), so `visited.length` equals the number of distinct reachable cells and cells-explored stats are not inflated. Fix: skip a popped entry whose cell was already expanded (or whose priority is stale vs best g), and add a test asserting visited cells are unique for all algorithms on all presets and that no-route visited length equals the reachable count for each algorithm. Existing tests do not catch this (the enclosed 3x3 test is too small). No test changes were published; I did not alter production code.\n\n**Remaining work**: Fix A* duplicate expansion, then add the uniqueness regression test. Browser rendering/GUI (criteria 19-27) remain unverified by automation; human demo check pending.\n\nRecovery 13-12: {\"category\":\"candidate_defect\",\"scope\":\"task\",\"paths\":[\"src/pathfinding/search.ts\"],\"constraint\":\"search results' visited must list each expanded cell once; A* re-expands stale entries\",\"diagnostics\":[{\"tool\":\"tests\",\"message\":\"astar on no-route preset: visited.length 67 vs 61 distinct reachable cells\",\"path\":\"src/pathfinding/search.ts\"}],\"remedies\":[\"Skip popped queue entries for cells already expanded (closed set) in weighted()\",\"Skip stale entries whose priority exceeds best-known g plus heuristic\",\"Then add a regression test for visited uniqueness across presets and algorithms\"]}"
 }
