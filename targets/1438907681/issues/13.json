@@ -208,6 +208,18 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
+  "job": {
+    "id": "13-12",
+    "stage": "test",
+    "inputSha": "da14900b0a99b5cc6523e3a3225f24ed2ebb0c47",
+    "controlSha": "c099672250ac24901e2a196ae0935856b6d57ee9",
+    "planHash": "f165f8c3302f4482cf14fb460ee8ee85fde1e51c2d69285b05427fcdb6bf69fc",
+    "taskId": null,
+    "executionHash": "a7cd6b3047553895925d4b5cf883f5a44ef51199df2112f3e628b94ce8a4886b",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-29T18:13:34.253Z"
+  },
   "evidence": [
     {
       "stage": "scan",
@@ -227,7 +239,7 @@
   "processedEvents": [
     "comment:8193694198"
   ],
-  "sequence": 11,
+  "sequence": 12,
   "repairs": 0,
   "failures": 0,
   "spend": {
