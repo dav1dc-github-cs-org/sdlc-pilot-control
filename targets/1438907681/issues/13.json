@@ -136,7 +136,8 @@
         "REQ-008",
         "REQ-009"
       ],
-      "completed": false
+      "completed": false,
+      "issueNumber": 16
     },
     {
       "id": "lab-server",
