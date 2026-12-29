@@ -183,7 +183,8 @@
         "REQ-009",
         "REQ-010"
       ],
-      "completed": false
+      "completed": false,
+      "issueNumber": 18
     },
     {
       "id": "lab-docs",
