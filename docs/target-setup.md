@@ -92,7 +92,7 @@ The target must have the same visibility as this repository. Two rules combine
 to require that:
 
 - The controller refuses a target that is less visible than this repository,
-  because issue text, plans, logs, and source bundles from the target are
+  because issue text, plans, collected feedback, logs, and source bundles from the target are
   mirrored into this repository's state and Actions runs.
 - GitHub lets a repository call a reusable workflow in a private or internal
   repository only when the caller is no more visible than the callee. A public
@@ -130,9 +130,47 @@ must use the supported Node.js and TypeScript stack and fit this repository's
 policy, every locked package must download from GitHub-hosted runners without
 credentials, `.gitignore` must ignore the output of the target's checks, the
 source bundle must stay under 256 MiB, and CodeQL licensing must cover scanning
-it here. Then review the target's own workflows against
+it here. The coverage gate uses this repository's trusted c8 configuration
+over `policy.sourcePaths`, not the target's scripts or thresholds, so a passing
+target `npm run verify` does not prove that `validate` passes. A new
+coverage-ignore hint, such as `/* c8 ignore next */`, fails the gate; hints
+already on the default branch stay allowed. A test that changes or deletes a
+file that `policy.sourcePaths` selects also fails the gate. The tests run in the
+[test sandbox](architecture.md#test-sandbox): the checkout, including
+`node_modules`, is read-only, `HOME` and `TMPDIR` are a private `/tmp`, and only
+loopback is available. Before you register a target, change each test that
+writes into the checkout or needs the network. Write test data to
+`os.tmpdir()`, and replace network calls with local fixtures or a loopback
+server. Code in a test process can still change its own coverage counts, so
+review target tests as code that can change the coverage result.
+Then review the target's own workflows against
 [Target CI](operations.md#target-ci), because pipeline pushes and pull requests
 trigger them.
+
+### Copilot Code Review
+
+[PR feedback rounds](operations.md#pr-feedback-rounds) are off by default.
+The control repository's policy applies to every target. If `copilot_review`
+is selected, check that the organization permits Copilot code review in the
+target. Confirm that a human reviewer can request it and that quota or AI
+credits are available. Review requests and thread operations use the existing
+Controller App's Pull requests write permission. The App already has Checks
+write. Do not add Code scanning alerts or Commit statuses permissions.
+
+Optionally, add a `copilot_code_review` rule to a target branch ruleset that
+covers the PR base. The setup scripts do not configure this rule. Do not
+assume it runs for a PR authored by an App. Check author eligibility, billing,
+and review behavior on draft and ready transitions in the pilot. The
+controller requests a review if none exists or is pending. A ruleset review
+does not by itself authorize a round.
+
+> [!WARNING]
+> With `resolveFixedBotThreads: true`, automatic resolution of a fixed
+> Copilot thread can satisfy `required_review_thread_resolution` without a
+> human. Set it to `false` to leave resolution to humans. Keep
+> `require_last_push_approval` on for human approval after the last push.
+> Keep `dismiss_stale_reviews_on_push`, strict required checks, and the
+> controller App as the expected source of `SDLC / Complete`.
 
 ### Actions Policy in the Target
 
@@ -293,6 +331,11 @@ disposable target issue, then also confirm that:
 - the feature branch, final PR, and `SDLC / Complete` check appear in the
   target, and the target's own CI behaves as reviewed.
 
+If feedback is enabled, run the [feedback pilot](operations.md#feedback-pilot)
+before merging the target PR. Check that repairs use the same target PR,
+that the new head gets its own review and check, and that subsequent rounds
+require `/sdlc address rN` on the target's parent issue, not the PR.
+
 ## Upgrading the Receipt Pin
 
 Move the pin after the receipt workflow changes here, or to adopt a newer
@@ -343,6 +386,7 @@ level if no other target needs it. State already recorded under
 | `Pin <sha> is not on the default branch` | Pick a commit on this repository's default branch, or pass `--receipt-ref default`. |
 | `The <name> App (<id>) is not installed on <owner>` | [Install the App](#2-install-the-apps) on the target's account. |
 | `installation <id> lacks <permission>` | Update the App's permissions, then accept the new permissions on the target's account. |
+| Copilot review request refused (`403`, `404` or `422`) | Request the review manually on the target PR before the time limit. Check the [feedback status](operations.md#feedback-troubleshooting) on the target issue. |
 | `Cannot list App installations with this token` | Confirm both installations by hand, or pass `--skip-apps`. |
 | `Could not commit the caller` | Run `gh auth refresh -s workflow`, then run the script again. |
 | `differs from the template pinned to <sha>` | Merge the caller pull request unchanged, or run the setup script again to open a fresh one. |
