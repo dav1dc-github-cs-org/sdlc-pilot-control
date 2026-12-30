@@ -44,9 +44,9 @@ needs the App made public. Give it these repository permissions:
 | --- | --- | --- |
 | Contents | Read and write | State branch and approved feature commits |
 | Issues | Read and write | Intake, comments, task links, closure |
-| Pull requests | Read and write | Final PR and advisory review |
+| Pull requests | Read and write | Feature PR, advisory review, and optional review requests, draft changes, replies and thread resolution |
 | Actions | Read and write | Dispatch, cancel, and inspect registered workers |
-| Checks | Read and write | Commit-bound completion check |
+| Checks | Read and write | Commit-bound completion check and optional Copilot review check polling |
 | Metadata | Read | Repository identity and permission queries |
 
 Do not grant Administration permission. Do not give this App a bypass on the
@@ -274,12 +274,27 @@ Requests set to read, following the
 [Copilot engine authentication guide](https://github.github.io/gh-aw/engines/copilot/).
 Read-only repository access uses the workflow token in either mode.
 
+Do not set a secret named `GH_AW_DEFAULT_OTLP_HEADERS` for the organization,
+the repository, or this environment. gh-aw reads that secret for its default
+telemetry and passes it in `OTEL_EXPORTER_OTLP_HEADERS` and
+`GH_AW_OTLP_ENDPOINTS` into the agent and threat-detection containers, so code
+in the sandbox can read it. If you must export telemetry, use a key that can
+only write telemetry and that you can rotate. See
+[Trust Boundaries and Scope](architecture.md#trust-boundaries-and-scope).
+
 The generated workflow uses sandbox containers on GitHub-hosted runners. Before
 the sandbox starts, a step installs the source's locked dependencies with
 `npm ci --ignore-scripts`, outside the agent firewall, so the agent can run the
-source's checks; the agent itself still cannot reach a package registry. Docker
+source's checks. The firewall admits GitHub hosts and one npm registry,
+`registry.npmjs.org`, so the agent can download code. The root `node_modules/`
+stays out of every result, but code that the agent copies or installs at
+another path is part of its result, so review it like other code; see
+[Trust Boundaries and Scope](architecture.md#trust-boundaries-and-scope). Docker
 is not a local development requirement. Do not run untrusted candidate tests
 on a persistent runner with organization credentials or access to production.
+The [test sandbox](architecture.md#test-sandbox) needs a GitHub-hosted Linux
+runner with systemd 254 or newer and passwordless `sudo`, also to run `chmod`
+as the test user; `ubuntu-latest` provides both.
 
 ### sdlc-reader
 
@@ -428,6 +443,13 @@ Disable automatic merge. Feature PRs are published only after all required gates
 separate maintenance draft PRs need an explicit writer command and normal review.
 The prototype does not decide whether humans should merge either kind of PR.
 
+> [!WARNING]
+> With [PR feedback](#pr-feedback-rounds), the controller can resolve a fixed
+> Copilot thread. That can satisfy `required_review_thread_resolution` without
+> a human. Set `resolveFixedBotThreads` to `false` if humans must resolve the
+> threads. Keep `require_last_push_approval` on for human approval after the
+> last push. Also keep stale-review dismissal and strict required checks on.
+
 ## 4. Install and Enable
 
 Run the local verification in the [README](../README.md). Review the Markdown
@@ -523,14 +545,146 @@ source and existing baseline tests are protected.
 5. Approve the current version with a new `/sdlc approve vN` comment.
 6. Observe native sub-issues, sequential coding, scans, security review, testing,
    coverage comparison, and independent review.
-7. Confirm no feature PR exists before all gates pass.
-8. Inspect the final PR's plan hash, current-commit evidence, advisory review,
-   and `SDLC / Complete` check. Review and merge it yourself.
-9. Confirm the epic and child tasks close after merge.
+7. In the `validate` run of `SDLC Checks`, open the `tests` job. Confirm that
+   its validator step shows `The test sandbox passed its isolation probe` before
+   the baseline suite and before the candidate suite.
+8. Confirm no feature PR exists before all gates pass.
+9. Inspect the final PR's plan hash, current-commit evidence, advisory review,
+   and `SDLC / Complete` check. If enabled, complete the
+   [feedback pilot](#feedback-pilot) first. Review and merge the final head yourself.
+10. Confirm the epic and child tasks close after merge.
 
 Also test pausing an in-flight job and a deliberately failing test on a disposable
-pilot. Do not treat local mocks as evidence that live credentials, billing,
-network policies, CodeQL licensing, or Copilot behavior work in your organization.
+pilot. On the same pilot, a test that writes a file in its checkout must fail
+with `EROFS` or `EACCES`, and a test that connects to a public IP address must
+fail with `ENETUNREACH`. A test that prints `::set-output name=blocker::x` must
+not change the outputs of the `tests` job. Do not treat local mocks as evidence
+that live credentials, billing, network policies, CodeQL licensing, or Copilot
+behavior work in your organization.
+
+## PR Feedback Rounds
+
+Feedback is off when `prFeedback` is absent. To enable it, add this member
+to the existing [control policy](../.github/sdlc/policy.json) through a
+reviewed change. Do not replace the rest of the policy. The setting applies
+to this repository and all registered targets. The tests do not depend on
+this setting, so `npm run verify` passes with feedback on or off.
+
+```json
+{
+  "prFeedback": {
+    "autoRound": true,
+    "sources": ["copilot_review", "pipeline_codeql"],
+    "maxRounds": 3,
+    "settleMinutes": 60,
+    "resolveFixedBotThreads": true
+  }
+}
+```
+
+Select one or both sources, without duplicates. `maxRounds` is 1 to 10,
+including the automatic round and any rounds with no findings. `settleMinutes`
+is 1 to 1,440 and defaults to 60. No new App permission or webhook is needed.
+Copilot code review requires access in the PR repository. Review requests
+can use the actor's Copilot quota or AI credits. See
+[target setup](target-setup.md#copilot-code-review).
+
+With `autoRound: true`, the controller registers round 1 when it publishes
+the feature PR. It polls on the normal reconciliation schedule, not on a
+dedicated runner. A new review, push, or change from draft to ready cannot
+authorize another round. With `autoRound: false`, the first round also
+requires a command.
+
+Use the exact command shown in `Controls:` on the **parent issue**. For
+example, after round 1, the requester or a maintainer with repository write
+access can post this new, unedited comment:
+
+```text
+/sdlc address r2
+```
+
+Use `r1` for a manual first round. The command requires `pr_open`, the next
+number within the limit, no active round or job, and the controller's head
+commit. PR comments are not commands. No other `/sdlc` command works in
+`pr_open`. For work outside the plan, open a separate issue, not an amendment.
+
+### What to Expect
+
+The controller waits for the selected sources on the published commit.
+Copilot needs a bot review and a completed `copilot-pull-request-reviewer`
+check there. The controller requests a review if none exists or is pending.
+While a Copilot review request is pending, an earlier review of the same
+commit does not complete the source.
+Pipeline CodeQL uses the advisory list from that commit's passing scan,
+not GitHub code scanning alerts or AI Scan. Errors, unclassified findings
+and security severity 7 or higher still block publication.
+
+At the deadline the controller uses only completed sources. A source that
+cannot be read at the deadline is incomplete. The issue status
+names incomplete sources, omitted entries, and findings already addressed
+in earlier rounds. A round accepts up to 30 entries within 24,000 serialized
+characters, including separate thread references. It ignores human, resolved,
+outdated and other-commit threads. It does not process the review overview.
+
+No new findings means no jobs. Otherwise a read-only `review` job triages
+each finding. A round with no fixes costs one job and posts its summary on
+the issue. A typical repair costs eight jobs: triage, coding, `scan`,
+`security`, `test`, `validate`, `document`, and `review`. Changes from tests
+or documentation and further repairs can add jobs. All count toward the
+same `maxJobs` limit (40 here). The initial feedback repair does not use
+`maxRepairs`. Further repairs requested by gates do.
+
+The controller makes the original PR a draft before pushing fixes. The
+new head needs all six gates, a new advisory review with the round summary,
+and `SDLC / Complete` before the controller marks the PR ready. It checks the
+head again immediately before the ready change. If a push lands during that
+change, the controller restores draft status. If the request fails or its
+result is unknown, the next run checks the same PR. It retries the rollback
+if the changed head is still ready. The PR body
+still describes the commit and costs at creation. Read the new review for
+CodeQL verdicts, which have no thread. Check the issue for current costs.
+
+After successful processing the controller replies once per collected open
+thread. A `fix` reply names the job and gated commit. A `decline` explains
+the evidence. An `out_of_scope` reply suggests a separate issue. A `duplicate`
+refers to its primary finding. Only fixed Copilot threads and duplicates of
+fixed and resolved Copilot findings qualify for automatic resolution.
+If a push lands during a resolution, the controller reopens the thread.
+On retry it checks the original thread and skips a later human resolution.
+A thread deleted or changed after collection gets no reply. The status
+counts it, and the other replies continue.
+No verdict dismisses an alert or suppresses a scanner result.
+
+### Feedback Troubleshooting
+
+| Observation | Action |
+| --- | --- |
+| Waiting for Copilot | Check the review commit and check run. HTTP `409` means a request is pending. A requested review that has not finished keeps the source incomplete. For a `403`, `404` or `422` refusal, request a Copilot review on the PR manually before the deadline. |
+| `pipeline_codeql` incomplete | Inspect the registered scan's `advisories` output. A missing receipt is not a confirmed empty list. Do not substitute an unrelated scan. |
+| No next command | Check `pr_open`, the active round, `maxRounds`, and the PR head. A new review does not restart the controller. |
+| Not the original controller-owned PR | The PR author, feature marker at the start of the body, branch or base changed. The controller refuses `/sdlc address` and blocks an active round. Restore the PR, then a writer can use `/sdlc retry`. |
+| Outside push | The controller completes any pending rollback before it discards the findings. If GitHub cannot confirm the rollback, let the next run retry. Do not merge the new head on the strength of the old check. |
+| Copilot threads with no reply | The status counts threads deleted or changed after collection. The controller does not reply to them. |
+| Blocked while the PR is a draft | Inspect the gate and remaining budgets. If the attempt or repair limit exhausts a gate repair, a writer can use `/sdlc retry` to resume `coding` with the same scope. The new head has no completion check. Do not mark the PR ready to bypass the gates. |
+| Changed scope, trusted paths, or required baseline repair | Handle the prerequisite separately. Feedback cannot amend the published plan or change the baseline. Retry cannot override these checks. |
+| Interrupted publication or reply | Let the next reconciliation resume from the saved round and check the original PR, commit and reply markers. Do not rerun a worker or edit state. |
+
+### Feedback Pilot
+
+1. Confirm the App can request a Copilot review on a disposable PR it created.
+   Record any `403`, `404` or `422` response and try the human request path.
+2. If using a `copilot_code_review` ruleset, check whether it runs for an
+   App-authored PR. Measure the delay until the review and check both finish.
+   Compare that delay and the polling interval with the 60-minute default.
+3. Confirm the issue shows the correct source head and any missing sources.
+   Check that a zero-finding round uses no jobs.
+4. For an accepted fix, confirm the PR becomes a draft before the push.
+   Verify all six gates, the review, and the completion check on the new
+   head before the PR becomes ready. Inspect each reply and resolution.
+5. Check whether the draft or ready transition requests another review.
+   Confirm no second round starts until the authorized issue command.
+   Check that a stale round number is rejected and human approval is still
+   required after the last push.
 
 ## Registered Targets
 
@@ -546,6 +700,46 @@ for source handoff and publication.
 Targets have not yet completed a live pilot. Register one disposable target
 first and run the [bounded pilot](#5-run-a-bounded-pilot) against it; local tests
 cannot prove the live Apps, artifact handoff, or target permissions.
+
+### Transition from a same-repository controller
+
+Cross-repository support is additive: the control repository remains its own
+implicit target, keeps its existing `issues/<number>.json` state paths, and can
+continue handling its own issues while serving registered targets. No registry
+entry is needed for the control repository itself.
+
+Moving a repository that runs its own controller to a different control plane is
+a cutover, not a state migration. The old controller's state remains on that
+repository's `sdlc-state` branch under `issues/`; the new control plane creates
+separate state under `targets/<repository-id>/` on its own `sdlc-state` branch.
+There is no automatic import or conversion. Keep the old branch for reference;
+do not copy issue state between controllers or delete it as part of onboarding.
+
+For each repository being moved:
+
+1. Inventory its active lifecycles and pending jobs. Stop starting new work on
+   the old controller and let active lifecycles finish, or pause them using that
+   installation's documented recovery procedure. Do not have both controllers
+   process the same issue.
+2. Deploy and verify the new control plane with the target registered but
+   disabled. Complete the target setup, caller and registry reviews, App
+   installation, and permission checks before switching intake.
+3. Disable the old controller in the target repository, then enable the target
+   in the new control plane. Keep this order to avoid overlapping controllers.
+   Have a writer apply the intake label to a fresh canary issue after enabling;
+   a label event from before activation is not replayed.
+4. Verify the canary's status comment, plan approval, checks, and final PR in
+   the target repository before moving additional work. Existing open issues
+   are not imported as active lifecycles; finish them on the old controller or
+   deliberately re-intake them as new work after the cutover.
+5. Repeat one target at a time, retaining the old state branch and controller
+   configuration until the new path has been verified.
+
+To roll back new intake, disable the target in the control-plane registry and
+stop its caller workflow. Do not switch controllers in the middle of an active
+lifecycle or delete either state branch. If work must return to the old
+controller, first resolve the new controller's active jobs and GitHub artifacts
+manually; its state is not visible to the old controller.
 
 Follow [Target Repository Setup](target-setup.md) to register a target. Its
 [setup](../scripts/sdlc-target-setup.sh) and
@@ -642,13 +836,34 @@ repository, so agents see the target issue only through lifecycle state.
   CodeQL for JavaScript and TypeScript. Other stacks are blocked, not waived.
 - **Registry:** every package in the target's lockfile must download from
   GitHub-hosted runners without credentials. The agent and test jobs install
-  the target's dependencies there, and no job passes a registry token. The
-  agent firewall still blocks the registry while the agent runs, so the agent
-  can run the target's checks but cannot add a package.
+  the target's dependencies there, before the agent firewall starts, and no job
+  passes a registry token. While the agent runs, the firewall admits one npm
+  registry, `registry.npmjs.org`. The agent runs the target's checks with the
+  installed packages. The checks install only the committed lockfile, so a
+  package that the agent adds never reaches them, but code that the agent
+  copies into the target is part of its result.
 - **Ignored output:** the target's `.gitignore` must ignore the output of its
   checks, such as `coverage/` and build directories. Agents run those checks,
   and the worker treats every untracked file that Git does not ignore as a
   proposed change. The agent job excludes `node_modules/` itself.
+- **Coverage gate:** `validate` measures coverage with this repository's trusted
+  c8 configuration, [coverage.json](../.github/sdlc/coverage.json), over the
+  files that `policy.sourcePaths` selects. It does not use the target's scripts
+  or c8 options, so a target `npm run verify` with weaker thresholds can pass
+  while the gate fails. A coverage-ignore hint, such as `/* c8 ignore next */`,
+  that hides a line that the baseline does not hide fails the gate. Hints that
+  are already on the target's default branch stay allowed while they keep their
+  place or move with their whole function. A test that changes
+  or deletes a file that `policy.sourcePaths` selects also fails the gate.
+- **Test sandbox:** the tests of both suites run in the
+  [test sandbox](architecture.md#test-sandbox) as the unprivileged user
+  `sdlc-test`. The whole checkout, including `node_modules`, is read-only, and
+  `HOME` and `TMPDIR` are a private `/tmp`. Only loopback is available, so a
+  target test cannot use the network. A target test that
+  writes into its checkout, for example to a fixture or a cache under
+  `node_modules`, fails with `EROFS` or `EACCES`. Write test data to
+  `os.tmpdir()`. Code in a test process can still change its own coverage
+  counts, so review target tests as code that can change the coverage result.
 - **Policy:** this repository's [policy](../.github/sdlc/policy.json) applies to
   every target, including source, test, docs, and protected path patterns,
   thresholds, and budgets. Lay the target out to match, or use a separate
@@ -663,7 +878,7 @@ repository, so agents see the target issue only through lifecycle state.
 ### Exposure and Trust Domains
 
 Anyone who can read this repository can read what the pipeline mirrors from a
-target: issue text and plans in state, worker logs, source bundles, and other
+target: issue text, plans and collected feedback in state, worker logs, source bundles, and other
 Actions artifacts. Before each source fetch and each reconciliation, the
 controller refuses a target whose repository ID or name no longer matches the
 registry, or that is less visible than this repository, ranked private,
@@ -698,7 +913,10 @@ scan that target immediately, optionally with `issue` for one target issue.
 Receipts and target comment commands are otherwise read every 10 minutes.
 Receipts older than 24 hours are not accepted: after a longer controller outage,
 remove and reapply the label. Disabling a target freezes its lifecycles in place;
-re-enabling it resumes them.
+re-enabling it resumes them. A manual run whose `target` input names a disabled
+or unregistered target fails with
+`Target <id> is not an enabled registered target`; scheduled runs and manual
+runs without inputs skip disabled targets.
 
 ## Coding and Repair Evidence
 
@@ -767,6 +985,30 @@ This is guidance for test design and honest reporting. The report schema does
 not independently prove the coverage map is complete. Test-only permissions,
 immutable baseline tests, deterministic validation, and coverage gates remain
 unchanged.
+
+The shared worker instructions tell research, coding, and testing the coverage
+gate. The trusted c8 configuration measures the files that `policy.sourcePaths`
+selects. Candidate coverage must meet `policy.coverage.lines` and
+`policy.coverage.branches` and must not drop more than `policy.coverage.maxDrop`
+points below the baseline. A passing `npm run verify` in the source does not
+prove that the gate passes. Agents remove a branch that no input can reach or
+add a test that reaches it, and they do not add coverage-ignore hints. A test
+job that finds a new branch that no test can reach reports
+`changes_requested` with a `candidate_defect` that names the file and line, so
+a coding repair runs before `validate`.
+
+`capabilities.coverage` in `.sdlc-context.json` gives these rules. Its
+`baseline` gives the line and branch percentages of the current base commit
+when a baseline preflight measured them under the current trusted harness. The
+optional `coverage` job of that preflight runs the baseline suite without
+credentials. The numbers are context for agents, never gate evidence: the
+`validate` stage measures both suites again. They are absent when
+`policy.preflight` is off and until a baseline preflight passes. The
+controller keeps them when it adopts a trusted revision that changes no
+protected path, at approval or between jobs. A new base commit, such as after
+an amendment integration, and the new trusted revision of `/sdlc amend` remove
+them. Intake, approval against a moved base, and `/sdlc revise` run a baseline
+preflight that measures them again.
 
 ## Documentation Edits
 
@@ -852,7 +1094,8 @@ version-1 records with or without `spend`, validates their complete structure,
 and upgrades them in memory. Workers only read; the controller persists upgrades
 using the original state-file SHA before processing commands, PR disposition, or
 terminal-state early returns. Scheduled reconciliation includes all stored issue
-records, even when their issues or PRs are closed.
+records, even when their issues or PRs are closed. For a quiescent finished
+record, it reads only the state file, as described below.
 
 Existing cost totals and `job.costedRun` receipts are preserved. Records without
 `spend` start a new recorded-cost tally with `spend.historyComplete: false`.
@@ -895,6 +1138,77 @@ never inferred from old prose, and new preflight is not backfilled as evidence.
 Older strict readers cannot load the new fields or phases. Drain old runs and
 deploy controller, worker, policy, profiles, Markdown workflow and generated
 lockfile together. Preserve these readers in any rollback.
+
+PR feedback adds optional `prFeedback`, scan evidence `advisories`, the
+`triaging` phase, and job purpose `pr_feedback` with `findingsHash` to version 2.
+The optional `pendingReady` and `pendingReopen` fields are part of that round.
+Version 1 rejects `prFeedback`. Records without it load unchanged. Enabling
+the policy does not start automatic rounds on existing PRs or reconstruct
+old advisory receipts. Drain old runs before deploying the controller,
+worker, review profile, checks workflow, agent Markdown and generated lockfile
+together. Retain support for these records in any rollback.
+
+Quiescent finished records add optional `quiescent: true` to version 2. The
+controller sets it on a `merged` lifecycle, or a `cancelled` lifecycle without
+a feature PR, after its pending costs settle and its final status comment write
+succeeds. Later reconciliations read the state file, persist any migration, and
+return before they read the issue, its comments, or the PR. A failed status or
+state write leaves the field unset, so the next scan tries again. A `cancelled`
+lifecycle with a feature PR stays in the full scan, because a reopened PR can
+still merge. A relabel or a new receipt still finds the stored record, so it
+cannot start a second lifecycle. The first scan after deployment writes the
+field once for each finished record; no counters, approvals, or costs change.
+Older strict version-2 readers reject the field, so drain older runs before
+deployment and retain `quiescent` support in any rollback.
+
+Baseline coverage adds optional `baselineCoverage` to version 2: the line and
+branch percentages of the last baseline preflight that measured them, with the
+measured `baseSha` and the trusted `controlSha`. Records without it load
+unchanged, and agents get no baseline numbers until the next baseline preflight
+passes; the numbers are never backfilled. Older strict readers reject the
+field, so drain older runs, deploy the controller, worker, and checks workflow
+together, and retain the field in any rollback.
+
+Amendment retention adds optional `retention` to version 2: the completed task
+IDs that the last decomposition after an integrated amendment kept, and the
+reasons for each other one. Records without it load unchanged; it is not
+backfilled for earlier amendments. It is display only and grants no completion.
+Older strict readers reject it, so drain older runs before deployment and
+retain the field in any rollback.
+
+Revision history adds optional `revisions` to version 2: the feedback of each
+accepted `/sdlc revise`, with the plan version that it requested, the actor, the
+comment ID, and the time. Records without it load unchanged. Earlier revisions
+are not backfilled, so an amendment of such a lifecycle has only the previous
+approved plan and its own feedback. Older strict readers, including workers of
+the older revision, reject it, so drain older runs before deployment and retain
+the field in any rollback.
+
+Structured scan blockers add the diagnostic `tool` values `audit` and `secrets`
+to version 2. A recovery for a failed dependency audit or a secret finding
+stores them in its blocker. Records without them load unchanged. Older strict
+readers reject a record that has them, so drain older runs before deployment
+and retain both values in any rollback.
+
+The attempted-action keys of a recovery now also bind each job's
+`executionHash` and probe SHA. The keys stay opaque strings, so no field
+changes and no record is rewritten. A key stored before the upgrade does not
+match a new key, so a recovery that is active during the upgrade can get one
+more automatic attempt. The `maxJobAttempts` and `maxRepairs` budgets still
+apply.
+
+The controller now rejects `/sdlc pause` for a blocked or paused lifecycle.
+This rule adds no field, so no record changes. A record that a pause moved from
+`blocked` before the upgrade has no marker, and a writer's `/sdlc resume` can
+still return it to its stored stage one time without the retry checks. Before
+you resume a paused lifecycle after the upgrade, read the issue. If the
+lifecycle was blocked before the pause and its status comment lists a recovery
+in `waiting_approval`, `waiting_maintainer`, `exhausted`, or `rejected`, do not
+resume it. A paused status comment does not show a pending amendment, so also
+read the issue's record on the `sdlc-state` branch: `issues/<number>.json`, or
+`targets/<id>/issues/<number>.json` for a registered target. If the record has
+an `amendment` field, do not resume the lifecycle either. Use
+`/sdlc amend <feedback>`, `/sdlc revise <feedback>`, or `/sdlc cancel` instead.
 
 For an existing installation:
 
@@ -943,11 +1257,24 @@ be run manually from the Actions tab, optionally for one issue, one
 - Structured failures are classified using path policy and diagnostic evidence.
   Legacy repair feedback retains its bounded coding path; missing or malformed
   results consume infrastructure attempts.
-- Use `/sdlc retry` only for eligible infrastructure or legacy blocks after
-  correcting the cause. Structured approval, maintenance, unsafe-output and
-  exhausted-recovery records reject unchanged retries. Do not use GitHub's rerun button on
+- Use `/sdlc retry` only for eligible infrastructure or legacy blocks, or the
+  [feedback gate repair](#feedback-troubleshooting) described above.
+  Structured approval, maintenance, unsafe-output and other exhausted
+  recoveries reject unchanged retries. Do not use GitHub's rerun button on
   worker jobs: rerun attempts are deliberately excluded from trusted results.
-- If the default branch name changes, use full `/sdlc revise ...`. For scope or
+- The status comment's `Controls:` line lists only the commands that the
+  current state accepts. For example, it omits `/sdlc retry` while a recovery
+  record rejects it, and lists `/sdlc amend <feedback>` only after a plan approval.
+- `/sdlc pause` stops active work only. The controller rejects it for a blocked
+  or paused lifecycle, and the reply lists the commands that the state accepts.
+  Thus a pause and a resume cannot restart a stage that `/sdlc retry` rejects.
+  A pause still works while a task-local recovery waits and other ready work runs.
+- A comment from the requester or a writer that starts with `/sdlc` but matches
+  no command form gets one `Command rejected:` reply with the correct form. The
+  controller records the comment and does not read edited comments, so post the
+  corrected command as a new comment. The same comment from any other account
+  stays an ordinary comment, with no reply and no state write.
+- Before PR publication, if the default branch name changes, use full `/sdlc revise ...`. For scope or
   protected-path changes, choose a scoped amendment or full revision and approve
   the new plan. A trusted-baseline amendment requires a maintainer. Movement outside
   protected paths is adopted as the trusted workflow revision between jobs;
@@ -970,6 +1297,10 @@ your audit needs through a reviewed workflow change.
 
 ### Structured Recovery
 
+The amendment and baseline maintenance routes below apply before publication.
+During PR feedback, these requirements block the round instead. See
+[Feedback Troubleshooting](#feedback-troubleshooting).
+
 Workers report `blocker.category`, `scope`, affected `paths`, the conflicting
 `constraint`, structured `diagnostics`, and proposed `remedies`. The controller
 does not treat these claims as authorization. It checks baseline ownership and
@@ -979,12 +1310,12 @@ attempt fingerprints before another job is dispatched.
 | Category | Recovery |
 | --- | --- |
 | `transient` | Bounded retry with an earliest retry time of 30 seconds, then exponential backoff |
-| `candidate_defect` | Targeted coding repair within both repair and attempt budgets |
-| `incomplete_work` | Continue the original registered stage, or execute an explicitly permitted acceptance-preserving coding split |
+| `candidate_defect` | Targeted coding repair within both repair and attempt budgets; a failed test check reports one only for a proven candidate cause, see [Blocked Validation Repairs](#blocked-validation-repairs) |
+| `incomplete_work` | Continue the original registered stage, or execute an explicitly permitted acceptance-preserving coding split; a deterministic check stage reruns an identical input only once |
 | `approval_conflict` | Prepare an amendment only for an already approved plan when no ready work or pending amendment prevents it and the trusted head is current; otherwise wait for a decision |
 | `decision_required` | Use an exact unused option only when the approved plan contains a matching grant; otherwise use the human amendment path |
-| `capability_gap` | Wait for a maintainer prerequisite; do not treat protected paths or missing tools as baseline defects or dispatch maintenance |
-| `baseline_defect` | Prepare a separate maintainer patch for the exact diagnosed files |
+| `capability_gap` | Wait for a maintainer prerequisite; do not treat protected paths or missing tools as baseline defects or dispatch maintenance; a secret-scan finding uses this route unless every finding names only staged dependency files |
+| `baseline_defect` | Prepare a separate maintainer patch for the exact diagnosed files; a failed dependency audit uses this route because the policy protects lockfiles |
 | `unsafe_output` | Reject without applying changes or bypassing a gate |
 
 The scheduled reconciler runs every ten minutes, so backoff is an earliest
@@ -992,8 +1323,10 @@ retry time, not a promise of a 30-second restart. Artifact and cost retrieval
 retain their existing same-job, timeout-bounded recollection behavior.
 Recovery attempt counts are separate from the global 40-job and two-repair
 budgets, which never reset merely because a worker changes its explanation.
-Identical deterministic repair keys stop early. Stage/task/step fingerprints
-avoid sharing one retry counter between unrelated work. History has at most
+Identical deterministic repair keys stop early. A continuation of a `scan`,
+`validate`, or `integrate` check also stops when its input was already rerun:
+the same commit, revision, and plan give the same result. Stage/task/step
+fingerprints avoid sharing one retry counter between unrelated work. History has at most
 40 recovery records and 40 amendment decisions. Only one current draft is kept,
 limited to 300 KB of serialized changes; lifecycle writes are capped at 1 MB.
 
@@ -1037,12 +1370,13 @@ choice follows the normal amendment path; before the first plan approval, use
 maintainer to supply the required tooling, permission, or protected-path access.
 It is never reclassified as a baseline defect based on its paths and never
 enables the maintenance worker. After the prerequisite is available, explicitly
-amend or revise the plan to restart affected work. When the gap is a package
-that the agent could not install or a check that it could not run, first open
-the agent run and confirm that the `Install source dependencies without
-lifecycle scripts` step passed. The agent cannot install packages itself, so a
-fix belongs in the source's protected manifests or in the registry access
-described in [Target Requirements](#target-requirements).
+amend or revise the plan to restart affected work. When the gap is a missing
+package or a check that the agent could not run, first open the agent run and
+confirm that the `Install source dependencies without lifecycle scripts` step
+passed. The agent is told not to install packages, and the checks install only
+the committed lockfile, so a fix belongs in the source's protected manifests or
+in the registry access described in
+[Target Requirements](#target-requirements).
 
 ### Scoped Amendments
 
@@ -1055,6 +1389,41 @@ The controller retains the source commit and task history, snapshots the target
 default-branch commit and issue text, and asks Research for a versioned amendment.
 Research cannot approve it. The displayed plan includes structured requirements,
 repair permissions, dependency declarations, and a hash covering all of them.
+
+Below the plan, the amendment comment has a section "Changes from approved plan
+vN". It lists the added, removed, and changed requirement IDs and shows a diff of
+their text, one line for each requirement, in ID order. Each text is a JSON
+string. Spaces show as typed, and line breaks, tabs, and other invisible
+characters show as escapes such as `\n` or `\u00a0`, so a change in whitespace
+is visible. Characters that only look alike, such as letters from different
+scripts, are not marked. The diff is limited to 8000 characters, escapes
+included: a note gives the number of changes that it does not show, and the
+JSON block above has every requirement. The section names each other
+plan-policy field that changed, with the old and new values of a scalar field
+such as `allowTaskSplits`. It ends with a preview of the completed tasks that
+the controller keeps if decomposition copies each completed task unchanged, and
+the reason for each other one. Decomposition after integration decides, so the
+result in the issue status can differ. The section is display only; approval
+still binds the plan hash.
+
+Research gets the amendment request, the previous approved plan, and
+`state.revisions`, the feedback of each accepted `/sdlc revise`. The issue text
+in the request does not include the decisions of those revisions, so the
+previous approved plan takes precedence over it. The plan also takes precedence
+over `state.revisions`: it is newer than each revision, and it keeps the
+decisions of approved amendments, which `state.revisions` does not record.
+Research changes only the requirements that the amendment feedback names, and
+its summary lists each changed requirement ID.
+Before you approve, compare the requirement changes with the amendment feedback.
+If the proposal changes a requirement that the feedback does not name, for
+example when a revision decision goes back to the issue text, or an amendment
+decision goes back to earlier revision feedback, reject it and
+amend again with more specific feedback. `state.revisions` keeps the newest
+accepted revisions, at most 20 and at most 24000 characters of feedback in
+total, each with the plan version that it requested, the actor, the comment ID,
+and the time. A later `/sdlc revise` adds to it and does not clear it. Amendment
+feedback is not added: the approved amendment plan carries its decisions into
+the next amendment.
 
 Approve with `/sdlc approve-amendment vN`, or reject with
 `/sdlc reject-amendment vN`. The requester or a writer may decide ordinary scope
@@ -1078,18 +1447,35 @@ paths, symlinks and unrelated edits are rejected. The entire plan-policy payload
 is bounded to 16 KB, so larger conflicts require separate maintainer work.
 
 After integration, decomposition revalidates the task graph and requirement-ID
-coverage. Completed tasks survive only when the structured requirements and
-their task definitions match exactly and their dependencies remain completed.
+coverage. The decomposition agent copies each completed task of the earlier
+breakdown with its ID, title, description, acceptance criteria, dependencies,
+and requirement IDs unchanged, unless the amendment changes the scope of that
+task, and adds new tasks for new work. The controller keeps a completed task
+only for such an exact copy whose own requirements keep their text in the
+approved amendment and whose dependencies stay complete. A new requirement thus
+keeps the unchanged completed tasks when it goes to a new task, and a changed
+requirement runs again each task that names it. A task that names no
+requirement keeps its work only when the whole requirement set is unchanged.
 Legacy plans without structured requirements retain code but revalidate task
-completion through new jobs. If every task is retained complete, decomposition
-proceeds directly to scanning without another coding job. Every required final
-gate runs on the new commit;
+completion through new jobs. The issue status then shows
+"Amendment vN kept K of M completed tasks", followed by each completed task that
+runs again and why: the fields that differ, the changed requirements, a missing
+task ID, or a dependency that is not complete. If every task is retained
+complete, decomposition proceeds directly to scanning without another coding
+job. Every required final gate runs on the new commit;
 preflight, old passing evidence, and a successful integration are not substitutes.
+
+A looser match, for example on only the ID, the acceptance criteria, and the
+requirement IDs, would keep more work after a reworded decomposition. It is not
+used, because a title or a description can define scope. Change this rule only
+through a reviewed maintainer decision that records that tradeoff.
 
 ### Dependency Preflight
 
 `policy.preflight` is enabled in this repository. New intake and full revisions
-scan the current baseline before research. Newly declared vendored dependencies
+scan the current baseline before research. A baseline preflight also measures
+the baseline's coverage for agents; see
+[Test Design and Coverage](#test-design-and-coverage). Newly declared vendored dependencies
 are staged in disposable scanner workspaces before feature implementation.
 Only exact public npm package versions and `package/` archive members are
 supported. Each file has an approved path, SHA-256 and runtime/types/license
@@ -1102,6 +1488,14 @@ The manifest audit still audits the lockfile; it does not pretend to inventory
 vendored files. Up to three explicitly proposed dependency variants may be
 preflighted in order. Human approval binds the alternatives and their pins.
 If all fail and no patch permission was proposed, a new decision is required.
+A secret finding in staged bytes also selects the next alternative, but only
+when every finding of the scan names a staged dependency file. A report that
+also names another file, or that cannot name the file of each finding, waits
+for a maintainer instead. Patch permission never covers a secret finding, so if
+all alternatives fail, a new decision is required. A failed check without a
+structured cause reruns the same alternative once. The next alternative is a
+new input, so the same failure can rerun it too. All alternatives share one
+`maxJobAttempts` budget.
 
 An explicit `vendorSecurityPatches` list can permit fixes only to named pinned
 non-license files with a registered CodeQL finding. Before approval, the controller
@@ -1207,18 +1601,120 @@ receipt never clears an earlier incomplete-history warning. Turning
   files are scanned too, so a newly added test can trigger a repair even when
   the preceding source-only scan passed. Fix the reported code without
   suppressing rules or lowering thresholds.
-3. If the repair worker failed without a result, inspect its `agent` and
+3. For a dependency audit, read the "Security scan diagnostics" section. It
+  names `package-lock.json` or `npm-shrinkwrap.json`, and gives each high or
+  critical advisory with its GHSA ID, package, range, installed locations, and
+  fix. The lockfile is a protected path, so the controller requests baseline
+  maintenance in a preflight and in a candidate scan, and does not rerun the
+  audit. Review the maintenance proposal and publish it with the exact
+  `/sdlc propose-maintenance` command, or fix the lockfile through an ordinary
+  reviewed PR. After the merge, continue with `/sdlc amend` or `/sdlc revise`.
+  Do not lower the audit level. If npm could not run the audit, the section
+  shows the npm error, and the check reruns once.
+4. For a secret finding, the section names the rule, the file, and the line,
+  never the secret. The `sdlc-security` artifact keeps the redacted Gitleaks
+  report. Revoke or rotate the credential first: removal from the source does
+  not make an exposed credential safe. Then remove it through a reviewed
+  change, and continue with `/sdlc revise`, or with `/sdlc amend` when an
+  approved plan exists. The controller never sends a secret finding to a coding
+  repair or a maintenance proposal. In a dependency preflight, a finding only
+  in staged dependency files selects the next approved alternative instead; see
+  [Dependency Preflight](#dependency-preflight). A report that also names
+  another file, or that has a diagnostic without a path, still waits for a
+  maintainer.
+5. If the repair worker failed without a result, inspect its `agent` and
   `sdlc-cost` artifacts. Compare recorded inference usage and proxy failures
   with the per-run cap before changing authentication or billing. The compiler
   can report HTTP 403 as authentication failure without setting the
   pre-emption flag. Do not raise limits or repeatedly retry without a diagnosis.
-4. For a legacy or eligible infrastructure block, when the cause is resolved under the same approved scope and trusted revision,
+6. For a legacy or eligible infrastructure block, when the cause is resolved under the same approved scope and trusted revision,
   a writer can post a new standalone `/sdlc retry` comment. This resumes the
   stored phase with the same feedback, clears consecutive worker failures, and
   retains job and repair counters. Ordinary comments do not update job feedback,
   and GitHub's worker rerun button does not create an acceptable replacement.
-5. If the fix changes protected controller code or workflows, deploy it through
+7. If the fix changes protected controller code or workflows, deploy it through
   human review, then use a maintainer `/sdlc amend <specific findings and recovery scope>`
   and approve the exact amendment to retain source. Full `/sdlc revise` remains
   available when starting over is intended. Retry
   cannot bypass the trusted-revision check or automatically refresh old feedback.
+
+### Blocked Validation Repairs
+
+The `validate` stage first compares coverage-ignore hints, before any code
+runs. It then runs the baseline suite and then the candidate suite. After each
+suite, it confirms that each measured source file keeps the bytes that it read
+before that suite. The
+trusted test validator classifies only a candidate failure that it can prove: a
+new hidden line, TypeScript errors, failing tests, a measured file that the
+candidate tests changed or deleted, or coverage below the policy
+minimum or below the baseline. It reports the failure as a `candidate_defect`
+with `tests` diagnostics. The controller then requests a targeted coding repair
+within the repair and attempt budgets. A repair makes a new candidate commit, so
+every gate runs again.
+
+1. Read the recovery comment. Its "Test diagnostics (untrusted check data)"
+  section names the new or moved hidden lines, the type errors, the failing tests with
+  their locations and first error lines, or the files with uncovered lines and
+  branches and the baseline and candidate percentages. Coverage gaps that the
+  candidate added come first.
+2. A `coverage.ignore` diagnostic lists the lines that a candidate hint hides
+  and the baseline does not hide at the same place. These include a new hint, a
+  hint that moves to hide other text, a copy of hidden code, new code in an
+  existing `ignore start` range, and a hint that moves with its line into other
+  code. Remove the new hints, then add
+  tests that run the code or remove code that cannot run. Leave the baseline's
+  hints and the lines that they hide in place. A hint can move only in a block
+  of moved lines that hides the same lines and has at least 20 letters and
+  digits of code, not comments, on its visible lines, such as a whole function.
+  Each removed baseline line supports one moved line, so a copy of a moved
+  block fails. A moved `ignore start` range with no visible lines, a move that
+  also changes the code next to the hint, and a file that changed too much to
+  align also fail. To keep such a
+  move, merge it to the default branch in a reviewed PR first, and then use
+  `/sdlc amend <feedback>`.
+  A `coverage.source` diagnostic names a measured file that the candidate
+  tests changed or deleted after this check, for example to add a hint or to
+  remove an uncovered file. Change the tests so that they leave measured files
+  unchanged. In the test sandbox, the checkout is read-only, so such a test
+  fails first with `EROFS` or `EACCES` in its failure text. Write test data to
+  `os.tmpdir()`.
+3. A diagnostic sets `path` only when a coding repair may change that file.
+  Protected files and test files appear only in the message text. Thus a
+  failing immutable test asks for a source repair, never for baseline
+  maintenance.
+4. If the section is missing, inspect the linked run's validator step and the
+  `sdlc-coverage` artifact. It keeps the `lcov.info` and `tests.tap` reports and
+  the collected raw coverage data of both suites. The validator wrote these
+  copies; the sandbox directories are not uploaded.
+5. A baseline failure, a timeout, a signal, or output that the validator cannot
+  parse has no structured cause. Node reports a test timeout, and a test file
+  that a signal stopped, as a failed test; the validator ignores those records.
+  A baseline test that changes or deletes a measured file is a baseline
+  failure. A test sandbox that fails its probe, an unexpected entry in the raw
+  coverage directory, and a unit that a signal, a core dump, an out-of-memory
+  kill, or a time limit stopped also have no structured cause. The validator
+  reads that unit result from `systemctl show`, because `systemd-run` returns 1
+  for some of these results, as for a failing test. The validator and systemd
+  each allow 2 minutes for the isolation probe and 10 minutes for each test
+  suite. If the probe reports a missing isolation property, check that the job
+  runs on `ubuntu-latest`. Do not weaken the unit.
+  An unexpected raw coverage entry, such as a symbolic link, means that a test
+  wrote into `NODE_V8_COVERAGE`; review that test. `Test sandbox output
+  collection failed` means that the test user could not make its output
+  directories readable; a test may have changed their permissions.
+  The check reports `incomplete_work`, which
+  reruns the same input once and then blocks. Repair the baseline or the
+  environment through a reviewed change, then continue as in
+  [Blocked Scan Repairs](#blocked-scan-repairs).
+6. The tests job runs candidate code in the test sandbox. That code cannot
+  change the control tools or the job's files, or write its outputs directly.
+  The validator prints its output between `::stop-commands::` markers, so it
+  cannot send workflow commands such as `set-output` or `add-mask`.
+  It writes the TAP report that the diagnostics come from and its own raw
+  coverage data. The
+  result job accepts a test blocker only when the tests job failed, and only
+  for a repository-wide `candidate_defect` whose diagnostics all come from
+  `tests` and whose paths a coding repair may change. Other output falls back to
+  the generic failed-check blocker.
+7. Repair the code or add tests. Do not lower thresholds, change the coverage
+  policy, add coverage-ignore hints, or remove existing tests.

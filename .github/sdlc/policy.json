@@ -11,6 +11,13 @@
   "maxChangeBytes": 512000,
   "maxJobCredits": 250,
   "preflight": true,
+  "prFeedback": {
+    "autoRound": true,
+    "sources": ["copilot_review", "pipeline_codeql"],
+    "maxRounds": 2,
+    "settleMinutes": 60,
+    "resolveFixedBotThreads": true
+  },
   "protectedPaths": [
     ".github/**", ".agents/**", ".vscode/**", "AGENTS.md", "**/AGENTS.md",
     ".npmrc", "**/.npmrc", ".gitmodules", ".gitattributes", "**/.gitattributes",

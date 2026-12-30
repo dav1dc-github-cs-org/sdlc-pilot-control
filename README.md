@@ -14,7 +14,7 @@ projects, not a production-ready guarantee of correct or secure AI output.
 
 ```mermaid
 flowchart TD
-  issue[Trusted issue label] --> preflight[Baseline scanner preflight]
+  issue[Trusted issue label] --> preflight[Baseline scanner preflight and coverage measurement]
   preflight --> research[Research and proposed plan]
   research --> dependencies[Preflight declared dependencies when needed]
   dependencies --> approval{Requester approval}
@@ -30,14 +30,23 @@ flowchart TD
   scans --> security[Independent security agent]
   security --> testing[Independent testing agent]
   testing -->|Tests changed| scans
-  testing -->|No changes| validation[Execute tests and compare coverage]
+  testing -->|No changes| validation[Check coverage hints, execute sandboxed tests, and compare coverage]
   security -->|Tests already prepared| validation
   validation --> documentation[Documentation agent]
   documentation -->|Docs changed| scans
   documentation -->|No changes| review[Independent review agent]
-  review --> publication[Final PR and advisory review]
-  publication --> human[Human review and merge]
-  scans -->|Findings| recovery[Classify and bound recovery]
+  review --> publication[Publish the gated head, advisory review, and completion check]
+  publication -->|First publication| pr[Open feature PR]
+  pr --> human[Human review and merge]
+  pr -->|"Optional: once at creation or by explicit round command"| wait[Wait for enabled Copilot and CodeQL sources]
+  wait -->|No new findings| pr
+  wait -->|New findings| triage[Read-only feedback triage]
+  triage -->|No fixes| replies[Report verdicts and reply to Copilot threads]
+  triage -->|Accepted fixes| draft[Convert the same PR to draft]
+  draft --> coding
+  publication -->|Gated repair on the same PR| ready[Mark ready for review]
+  ready --> replies --> pr
+  scans -->|Blocking findings| recovery[Classify and bound recovery]
   security -->|Findings| recovery
   testing -->|Findings| recovery
   validation -->|Failures| recovery
@@ -45,15 +54,16 @@ flowchart TD
   review -->|Findings| recovery
   coding -->|Incomplete work or conflict| recovery
   preflight -->|Baseline defect| maintenance[Prepare a maintainer repair proposal]
+  preflight -->|"Secret finding or other prerequisite"| blocked
   recovery -->|"Permitted coding repair"| coding
   recovery -->|"Permitted retry or continuation"| continuation[Resume the registered stage]
-  recovery -->|"Eligible approval conflict with an approved plan"| amendment[Propose scoped amendment]
+  recovery -->|"Eligible approval conflict before PR publication"| amendment[Propose scoped amendment]
   recovery -->|"No authorized recovery or budget exhausted"| blocked[Wait for a human decision]
   amendment --> decision{Explicit human approval}
   decision -->|Approved| integrate[Integrate retained work and invalidate old evidence]
   decision -->|Rejected| blocked
   integrate --> tasks
-  recovery -->|Baseline defect| maintenance
+  recovery -->|Baseline defect before PR publication| maintenance
   maintenance --> maintainer[Explicit draft publication and human review]
   maintainer -->|"Merged, approved plan: request amendment"| amendment
   maintainer -->|"Merged, no approval or restart intended: request revision"| preflight
@@ -69,8 +79,12 @@ The original issue remains the epic. Task issues stay open until the final PR
 merges; the controller's issue status comment records implementation progress.
 A full revision starts over from the current default branch. A scoped amendment
 instead retains implemented source, integrates an explicitly approved baseline,
-and retains task completion only when structured requirements and task definitions
-are unchanged. Both paths invalidate old gate evidence and retain cost history.
+and retains the completion of each task that decomposition copies unchanged and
+whose own requirements keep their text. Its proposal comment shows each
+requirement change against the approved plan and previews which completed tasks
+keep their work. The issue status lists the kept tasks
+and why each other completed task runs again. Both paths invalidate old gate
+evidence and retain cost history.
 
 ## Start Here
 
@@ -136,6 +150,12 @@ To change the approach, post a new comment:
 ```
 
 Only standalone commands in new, unedited human comments are accepted.
+When the requester or a writer posts a comment that starts with `/sdlc` but
+matches no command form, the controller replies once with the correct form and
+records the comment. Edited comments are not read, so post the corrected command
+as a new comment. A malformed command from any other account gets no reply. The
+status comment's `Controls:` line lists only the commands that the current state
+accepts.
 Ordinary discussion does not grant approval. An approval binds to the stored
 plan hash, not an editable issue comment. Editing the original issue after
 planning stops execution until the request is replanned.
@@ -148,13 +168,40 @@ planning stops execution until the request is replanned.
 | `/sdlc approve-amendment vN` | Requester or writer; writer when specified | Approve the exact amendment and integration |
 | `/sdlc reject-amendment vN` | Same required authority | Reject without discarding source |
 | `/sdlc propose-maintenance JOB HASH` | Repository writer | Explicitly publish the exact baseline repair as a draft PR |
-| `/sdlc pause` | Requester or writer | Invalidate active work and pause |
+| `/sdlc address rN` | Requester or writer | Start the next enabled feedback round on the open feature PR |
+| `/sdlc pause` | Requester or writer | Invalidate active work and pause; rejected for a blocked or paused lifecycle |
 | `/sdlc resume` | Repository writer | Resume with a new job |
-| `/sdlc retry` | Repository writer | Retry eligible legacy or infrastructure blocks; cannot override a structured decision |
+| `/sdlc retry` | Repository writer | Retry an eligible block, including an exhausted PR feedback gate repair or a restored feature PR; cannot override a decision |
 | `/sdlc cancel` | Requester or writer | Stop the lifecycle permanently |
 
-Closing the issue or removing the intake label also cancels execution. Once the
-feature PR exists, use normal PR review; issue commands no longer restart it.
+Closing the issue or removing the intake label also cancels execution.
+In `pr_open`, the only possible command is `/sdlc address rN`. Use normal PR
+review for human feedback. Open a separate issue for work outside the approved
+plan. Neither `/sdlc amend` nor `/sdlc revise` can change the published plan.
+
+## PR Feedback Rounds
+
+Feedback is **off by default**. The optional
+[`prFeedback` policy](docs/operations.md#pr-feedback-rounds) selects Copilot
+review threads, non-blocking pipeline CodeQL findings, or both. With
+`autoRound: true`, the controller starts one round at initial PR publication.
+It waits for the selected sources on that commit, normally up to 60 minutes.
+No new findings means no jobs. Otherwise `triaging` uses a read-only `review`
+job to check each finding against the approved plan.
+
+Only `fix` findings go to `coding`. The controller makes the same PR a draft
+before any repair push. It runs all six gates again and publishes the advisory
+review and `SDLC / Complete` on the new head before marking the PR ready.
+It then replies to the collected Copilot threads and can resolve fixed ones.
+If a push changes the head during either the ready change or thread
+resolution, the controller retries any failed rollback before discarding
+the round.
+The PR body remains a snapshot at creation. A human must still review and merge.
+
+A later review or push never starts another round. In `pr_open`, use the exact
+command in the parent issue's `Controls:` line, for example `/sdlc address r2`.
+With `autoRound: false`, start with `/sdlc address r1`. Use a new, unedited
+comment on the issue, not the PR.
 
 ## Recovery
 
@@ -164,14 +211,17 @@ and unsafe output. The controller verifies path authority, records attempted
 remedies, and uses bounded backoff, targeted repair, checkpoint continuation,
 an approved delegated decision, or an explicit human approval path. Unrelated
 ready tasks can continue after a task-local block, but not a repository-wide
-trust failure. Repeated identical deterministic repairs stop spending budget.
+trust failure. Repeated identical deterministic repairs and check reruns stop
+spending budget.
 
 A `capability_gap` means a required tool, permission, or protected-path access
 is unavailable. It remains a maintainer prerequisite even if the report names
 protected files; it is never converted into a trusted-baseline repair. After a
 maintainer supplies the prerequisite, use `/sdlc amend ...` or `/sdlc revise ...`
 as appropriate. This avoids asking an agent to repair the controller or its
-trusted harness.
+trusted harness. A secret-scan finding is also a `capability_gap`, unless every
+finding of the scan is only in staged dependency files. No agent receives it as
+a repair.
 
 Workers use the same path checker as publication. Their context names the actual
 immutable baseline tests, and `node control/src/worker.ts check <path>...` checks
@@ -195,8 +245,12 @@ for commands, bounds, deployment, and retained-work recovery.
 Use Node.js 24.8 or newer and npm. Docker is not required locally. The hosted
 Agentic Workflow uses GitHub's sandboxing on Actions runners. Before the sandbox
 starts, the agent job installs the source's locked dependencies with lifecycle
-scripts disabled, so agents can run the source's checks but cannot reach a
-package registry.
+scripts disabled, so agents can run the source's checks. The sandbox firewall
+admits GitHub hosts, gh-aw's default hosts, and one npm registry,
+`registry.npmjs.org`, so agents can download and run code. The checks install
+only the committed lockfile, but code that an agent copies or installs outside
+the root `node_modules/` is part of its result, so review it like other code;
+see [Trust Boundaries and Scope](docs/architecture.md#trust-boundaries-and-scope).
 
 ```sh
 npm ci --ignore-scripts
@@ -208,7 +262,9 @@ build. Tests use local fixtures and mocked GitHub responses, not live writes.
 Ordinary CI also runs `CI / CodeQL` with the same security-extended findings
 policy as SDLC. Local `npm run verify` does not run CodeQL.
 Some negative fixtures deliberately run failing child tests; the outer test
-runner must still finish successfully.
+runner must still finish successfully. Locally, the test validator runs tests
+without the test sandbox. A fake `sudo` lets the fixtures exercise the sandbox
+path, and only a GitHub-hosted run tests the systemd isolation itself.
 
 The agent workflow is compiled with GitHub CLI and the pinned extension:
 
@@ -228,12 +284,14 @@ compiler upgrades require deliberate review and validation.
 | Component | Responsibility |
 | --- | --- |
 | [Controller](src/controller.ts) | Approval commands, state transitions, cost reconciliation, retries, publication gates |
+| [PR feedback](src/feedback.ts) | Round limits, finding collection, triage validation, repair input and replies |
 | [Lifecycle model](src/lifecycle.ts) | Approved-plan integrity, commit-bound evidence, pending cost records |
 | [Recovery](src/recovery.ts) | Blocker routing, amendments, permission-bound task splitting and retained work |
 | [Dependencies](src/dependencies.ts) | Pinned artifact preflight, alternatives, integrity and patch provenance |
 | [GitHub adapter](src/github.ts) | Compare-and-swap state, task links, authenticated run discovery, restricted publishing |
 | [Worker](src/worker.ts) | Validate registered jobs and package bounded proposals |
-| [Validation](src/validate.ts) | Actual tests, coverage comparison, scanner-result enforcement |
+| [Validation](src/validate.ts) | Actual tests, coverage comparison, coverage-ignore hint check, baseline coverage measurement, scanner-result enforcement, proven-failure diagnostics |
+| [Sandbox](src/sandbox.ts) | Test runs as an unprivileged user in a probed, read-only systemd unit, and safe collection of their output |
 | [Policy](.github/sdlc/policy.json) | File restrictions, test discovery, thresholds, and execution budgets |
 | [Targets](src/targets.ts) | Foreign target registry, binding checks, and target-qualified run identity |
 | [Reconcile](src/reconcile.ts) | Issue and target selection, per-target failure isolation, stale-run rejection |
@@ -375,7 +433,15 @@ Failed CodeQL gates include bounded rule, file, line, and severity diagnostics
 in repair feedback when available, alongside the workflow evidence link. These
 diagnostics are untrusted context, not permission to suppress a finding or pass
 a failed check. See [Blocked Scan Repairs](docs/operations.md#blocked-scan-repairs)
-before retrying a blocked lifecycle.
+before retrying a blocked lifecycle. A failed dependency audit names the
+lockfile and each high or critical advisory. The policy protects lockfiles, so
+the controller asks for baseline maintenance and does not rerun the audit. A
+secret finding names the rule, file, and line, never the secret, and waits for a
+maintainer. A failed `validate` gate reports the candidate's type errors,
+failing tests, or uncovered files, lines, and percentages in the same way, as a
+coding repair request. A baseline failure,
+timeout, or unexplained failure is not classified and reruns the same input only
+once. See [Blocked Validation Repairs](docs/operations.md#blocked-validation-repairs).
 Agent-authored plan and evidence text has GitHub closing keywords neutralized
 before publication, so only the controller-authored epic reference can close an
 issue when the PR merges.
@@ -383,15 +449,30 @@ issue when the PR merges.
 ## Bounds and Limitations
 
 - Six tasks, up to twelve approved execution steps per task, two automatic
- repair rounds, two attempts per recovery category and task/step, and
+ repair rounds, two attempts per recovery category and task/step (one rerun
+ of an identical check input), and
  forty total jobs per lifecycle by default. Manual retry does not reset the
  total job budget.
+- Optional PR feedback has a separate `maxRounds` limit. A repair typically
+  needs eight of those forty jobs. Only further repairs requested by the gates
+  use `maxRepairs`. Each round accepts at most 30 findings within 24,000
+  serialized characters.
 - Each agent execution has a 30-minute timeout. The per-inference-job AI credit
  cap is `SDLC_AIC_CREDIT_LIMIT` (default `250`), applied separately to agent and
  threat-detection jobs, not to their combined usage. Actions minutes are
  additional. Configure organization spending controls as well.
 - Coverage must reach 80% lines and 70% branches, with no drop from the baseline.
  Coverage is a minimum signal, not a substitute for meaningful assertions.
+ A coverage-ignore hint that hides a line that the baseline does not hide, or
+ that moves without the code around it, fails validation. The tests run in a
+ [test sandbox](docs/architecture.md#test-sandbox) as an unprivileged user,
+ with a read-only checkout and only loopback networking. Systemd limits each
+ isolation probe to 2 minutes and each test suite to 10 minutes. Tests cannot
+ change a measured file or the gate's tools. They can affect job outputs only
+ through the test report. Code in a test process can still change its own
+ coverage counts, so review the tests.
+ Agents receive these gate rules, and the baseline percentages when
+ a baseline preflight measured them, as context only; `validate` measures again.
 - Existing baseline test files and automation policy are immutable to agents.
  In this repository, top-level controller source files are also protected.
  To adapt the pipeline to an application, review the source/test paths and

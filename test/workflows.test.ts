@@ -117,16 +117,48 @@ test('agents use the repository model with an auto fallback for inference and me
 
 test('checks cannot pass by silently skipping a required stage', () => {
   const workflow = read('sdlc-checks.yml');
-  assert.deepEqual(workflow.jobs.result.needs, ['source', 'prepare', 'codeql', 'security', 'tests', 'integration']);
+  assert.deepEqual(workflow.jobs.result.needs, ['source', 'prepare', 'codeql', 'security', 'coverage', 'tests', 'integration']);
   assert.match(workflow.jobs.result.if, /always\(\)/);
   assert.equal(workflow.permissions.contents, 'read');
   assert.equal(workflow.jobs.tests.permissions, undefined);
   assert.equal(JSON.stringify(workflow.jobs.tests).includes('secrets.'), false);
+  // Only a baseline preflight measures the probed baseline for agents: no credentials, and never candidate code.
+  const coverage = workflow.jobs.coverage;
+  assert.equal(workflow.jobs.prepare.outputs.measure_baseline, '${{ steps.context.outputs.measure_baseline }}');
+  assert.match(coverage.if, / && inputs\.stage == 'scan' &&\s+needs\.prepare\.outputs\.measure_baseline == 'true'$/);
+  assert.equal(coverage.permissions, undefined);
+  assert.equal(JSON.stringify(coverage).includes('secrets.'), false);
+  assert.equal(JSON.stringify(coverage).includes('inputs.source_sha'), false);
+  assert.deepEqual(coverage.outputs, { coverage: '${{ steps.measure.outputs.coverage }}' });
+  const measure = coverage.steps.find((step: { id?: string }) => step.id === 'measure');
+  assert.equal(measure.run, 'node control/src/validate.ts baseline baseline');
+  // Each job that runs tests runs them in the test sandbox and uploads only the reports that the trusted side wrote.
+  assert.equal(measure.env.SDLC_TEST_USER, 'sdlc-test');
+  assert.equal(coverage.steps.find((step: { with?: { path?: string } }) => step.with?.path === 'baseline').with.ref,
+    '${{ needs.prepare.outputs.scan_sha }}');
   assert.equal(workflow.jobs.codeql.steps.find((step: { uses?: string }) => step.uses?.includes('/init@')).with['build-mode'], 'none');
   assert.equal(workflow.jobs.codeql.outputs.diagnostics, '${{ steps.findings.outputs.diagnostics }}');
+  assert.equal(workflow.jobs.codeql.outputs.advisories, '${{ steps.findings.outputs.advisories }}');
   const gate = workflow.jobs.codeql.steps.find((step: { id?: string }) => step.id === 'findings');
   assert.match(gate.run, /validate\.ts sarif/);
   assert.equal(gate['continue-on-error'], undefined);
+  assert.deepEqual(workflow.jobs.tests.outputs, {
+    diagnostics: '${{ steps.suite.outputs.diagnostics }}', blocker: '${{ steps.suite.outputs.blocker }}' });
+  const suite = workflow.jobs.tests.steps.find((step: { id?: string }) => step.id === 'suite');
+  assert.equal(suite.run, 'node control/src/validate.ts tests source baseline');
+  assert.equal(suite.env.SDLC_TEST_USER, 'sdlc-test');
+  assert.equal(workflow.jobs.tests.steps.find((step: { with?: { name?: string } }) => step.with?.name === 'sdlc-coverage').with.path,
+    suite.env.SDLC_COVERAGE_DIR);
+  assert.equal(suite['continue-on-error'], undefined);
+  assert.deepEqual(workflow.jobs.security.outputs, {
+    diagnostics: '${{ steps.audit.outputs.diagnostics || steps.secrets.outputs.diagnostics }}',
+    blocker: '${{ steps.audit.outputs.blocker || steps.secrets.outputs.blocker }}' });
+  const [audit, secrets] = ['audit', 'secrets'].map(id => workflow.jobs.security.steps.find((step: { id?: string }) => step.id === id));
+  assert.match(audit.run, /validate\.ts audit "\$RUNNER_TEMP\/audit\.json" source$/m);
+  // The validator classifies findings before the scanner's own exit status fails the step.
+  assert.match(secrets.run, /--report-path "\$RUNNER_TEMP\/secrets\.json" \|\| status=\$\?\n[\s\S]*validate\.ts secrets "\$RUNNER_TEMP\/secrets\.json" source\nexit "\$status"\n$/);
+  assert.match(secrets.run, /--redact/);
+  for (const step of [audit, secrets]) assert.equal(step['continue-on-error'], undefined);
   const result = workflow.jobs.result.steps.find((step: { env?: Record<string, string> }) => step.env?.SDLC_CHECK_RESULTS);
   assert.equal(result.env.SDLC_CHECK_RESULTS, '${{ toJSON(needs) }}');
 });
@@ -222,7 +254,7 @@ test('target read access stays in the Reader-zone source job and never reaches c
   }
 
   // A skipped source ancestor must not skip this repository's own runs, and a failed one must stop target runs.
-  for (const name of ['codeql', 'security', 'tests', 'integration']) {
+  for (const name of ['codeql', 'security', 'coverage', 'tests', 'integration']) {
     assert.match(checks.jobs[name].if, /^!cancelled\(\) && needs\.prepare\.result == 'success' && /);
   }
   assert.match(checks.jobs.integration.if, /inputs\.target_id == ''/);
@@ -253,6 +285,9 @@ test('target read access stays in the Reader-zone source job and never reaches c
   const tests = checks.jobs.tests.steps as Step[];
   const restore = materialized(tests, { BASE_SHA: '${{ needs.prepare.outputs.base_sha }}', SOURCE_SHA: '${{ inputs.source_sha }}' });
   assert.ok(restore < tests.findIndex(step => step.run?.includes('npm ci --ignore-scripts --prefix source')));
+  const measured = checks.jobs.coverage.steps as Step[];
+  assert.ok(materialized(measured, { SCAN_SHA: '${{ needs.prepare.outputs.scan_sha }}' }) <
+    measured.findIndex(step => step.run === 'npm ci --ignore-scripts --prefix baseline'));
   const prepare = checks.jobs.prepare.steps as Step[];
   assert.ok(prepare.findIndex(step => step.with?.name === 'sdlc-source') < prepare.findIndex(step => step.id === 'context'));
   const agentSteps = compiled.jobs.agent.steps as Step[];
@@ -271,8 +306,8 @@ test('target read access stays in the Reader-zone source job and never reaches c
   assert.equal(agentSteps[origin]!.run,
     `git -C source remote set-url origin "$GITHUB_WORKSPACE/${download!.with!.path}/${bundleFile}"`);
   assert.ok(!agentSteps.slice(origin + 1, execution).some(step => step.name === 'Configure Git credentials'));
-  // The agent firewall admits only allow-listed registries, so both modes install source dependencies before it
-  // starts and before prepare restores checkpoints, without secrets or lifecycle scripts.
+  // The agent firewall admits no npm registry but registry.npmjs.org, so both modes install source dependencies
+  // before it starts and before prepare restores checkpoints, without secrets or lifecycle scripts.
   const install = agentSteps.findIndex(step => step.name === 'Install source dependencies without lifecycle scripts');
   assert.ok(agentRestore < install && install < prepareStep && prepareStep < execution);
   assert.equal(agentSteps[install]!.if, undefined);
@@ -316,6 +351,51 @@ test('agent dependency install stays out of the collected worker result', () => 
     writeFileSync(join(source, 'feature.ts'), 'export const feature = 1;\n');
     assert.deepEqual(collectChanges(source, sha, 'code', policy), [{ path: 'feature.ts', content: 'export const feature = 1;\n' }]);
   } finally { rmSync(workspace, { recursive: true, force: true }); }
+});
+
+test('the agent firewall admits one npm registry, as the prompt and docs state', () => {
+  const source = readFileSync('.github/workflows/sdlc-agent.md', 'utf8');
+  assert.deepEqual(parse(source.split('---')[1]!).network.allowed, ['defaults', 'github', 'registry.npmjs.org', 'github.github.io']);
+  const lists: string[][] = [];
+  for (const job of Object.values(read('sdlc-agent.lock.yml').jobs) as { steps?: { run?: string; env?: Record<string, string> }[] }[]) {
+    for (const step of job.steps ?? []) {
+      if (step.env?.GH_AW_ALLOWED_DOMAINS) lists.push(step.env.GH_AW_ALLOWED_DOMAINS.split(','));
+      const firewall = /\\"allowDomains\\":\[([^\]]*)\]/.exec(step.run ?? '');
+      if (firewall) lists.push(JSON.parse(`[${firewall[1]!.replaceAll('\\"', '"')}]`) as string[]);
+    }
+  }
+  // The agent firewall, and the link redaction of the agent output and of the safe outputs.
+  assert.equal(lists.length, 3);
+  for (const domains of lists) {
+    assert.deepEqual(domains.filter(domain => /npm|yarn|bower|jsr\.io|deno|esm\.sh|jsdelivr|unpkg|bun\.sh|nodejs|nodesource/.test(domain)),
+      ['registry.npmjs.org']);
+  }
+  for (const file of ['.github/workflows/sdlc-agent.md', 'README.md', 'docs/architecture.md', 'docs/operations.md']) {
+    const text = readFileSync(file, 'utf8').replace(/\s+/g, ' ');
+    assert.ok(text.includes('`registry.npmjs.org`'), `${file} must name the admitted registry`);
+    assert.doesNotMatch(text, /cannot reach (a |the )?(package )?regist|blocks the registry|without registry access/, file);
+  }
+});
+
+test('each variable with a secret that reaches a firewall container is in the credential record', () => {
+  const compiled = read('sdlc-agent.lock.yml');
+  const reaching = new Set<string>();
+  let containers = 0;
+  for (const job of Object.values(compiled.jobs) as { env?: Record<string, string>; steps?: { run?: string; env?: Record<string, string> }[] }[]) {
+    for (const step of job.steps ?? []) {
+      if (!/\bawf\b[^\n]*--env-all/.test(step.run ?? '')) continue;
+      containers += 1;
+      const excluded = new Set([...step.run!.matchAll(/--exclude-env ([A-Z0-9_]+)/g)].map(match => match[1]!));
+      for (const [name, value] of Object.entries({ ...compiled.env, ...job.env, ...step.env })) {
+        if (/secrets\.|github\.token/.test(String(value)) && !excluded.has(name)) reaching.add(name);
+      }
+    }
+  }
+  // The agent and the threat detector. A compiler change that passes another secret into them must be reviewed.
+  assert.equal(containers, 2);
+  assert.deepEqual([...reaching].sort(), ['GH_AW_OTLP_ENDPOINTS', 'OTEL_EXPORTER_OTLP_HEADERS']);
+  const record = readFileSync('docs/architecture.md', 'utf8');
+  for (const name of reaching) assert.ok(record.includes(`\`${name}\``), `docs/architecture.md must name ${name}`);
 });
 
 test('cost accounting stays bound to the compiler and policy it measures', () => {
@@ -555,6 +635,47 @@ test('shared worker instructions agree with the Documentation role on permitted 
   const config = JSON.parse(prompt.env.GH_AW_PROMPT_CONFIG);
   assert.ok(config.items.some((item: { content_env?: string }) => item.content_env &&
     prompt.env[item.content_env]?.trim() === '{{#runtime-import .github/workflows/sdlc-agent.md}}'));
+});
+
+test('agents learn the trusted coverage gate and may not hide lines from it', () => {
+  const instructions = readFileSync('.github/workflows/sdlc-agent.md', 'utf8').replace(/\s+/g, ' ');
+  assert.match(instructions, /For research, coding, and testing, know the coverage gate/);
+  assert.match(instructions, /trusted c8 configuration in `control\/`, not with the scripts of `source\/`/);
+  for (const rule of ['policy.sourcePaths', 'policy.coverage.lines', 'policy.coverage.branches', 'policy.coverage.maxDrop',
+    'capabilities.coverage']) assert.ok(instructions.includes(`\`${rule}\``), rule);
+  assert.match(instructions, /the gate measures again and does not use these numbers/);
+  assert.match(instructions, /a passing `npm run verify` does not prove that the gate passes/);
+  assert.match(instructions, /use a form with no runtime branch/);
+  assert.match(instructions, /Do not add coverage-ignore hints such as `\/\* c8 ignore next \*\/`/);
+  assert.match(instructions, /rejects a hint that hides a line that the baseline does not hide/);
+  assert.match(instructions, /Tests must not write, move, or delete a file that `policy\.sourcePaths` selects; the gate also rejects a test run that changes one\./);
+  assert.match(instructions, /the whole checkout, including `node_modules`, is read-only, and only loopback is available/);
+  assert.match(instructions, /Write test data to `os\.tmpdir\(\)`, and replace network calls with local fixtures or a loopback server/);
+  assert.match(instructions, /Research states these rules in the plan's verification approach/);
+  assert.match(instructions, /reports `changes_requested` with a `candidate_defect` blocker that names the file and the line/);
+});
+
+test('decomposition after an amendment copies completed tasks so the controller can keep their work', () => {
+  const instructions = readFileSync('.github/workflows/sdlc-agent.md', 'utf8').replace(/\s+/g, ' ');
+  assert.match(instructions, /For decomposition after an integrated amendment, `state\.amendment\.status` is `integrated`/);
+  assert.match(instructions, /Copy each of them that has `completed: true` with its `id`, `title`, `description`, `acceptance`, `dependsOn`, and `requirementIds` byte-for-byte/);
+  assert.match(instructions, /only for an exact copy whose dependencies stay complete and whose requirements keep their text/);
+  assert.match(instructions, /In `summary`, name each completed task that you did not copy, with the reason/);
+  assert.match(instructions, /each applicable task also has `requirementIds`, and the tasks together name every approved requirement ID exactly/);
+  const profile = readFileSync('.github/agents/decompose.agent.md', 'utf8').replace(/\s+/g, ' ');
+  assert.match(profile, /copy each completed task of `state\.amendment\.tasks` with its ID, title, description, acceptance criteria, dependencies, and requirement IDs unchanged/);
+});
+
+test('amendment research keeps accepted revision decisions over the original issue text, and the approved plan over both', () => {
+  const instructions = readFileSync('.github/workflows/sdlc-agent.md', 'utf8').replace(/\s+/g, ' ');
+  assert.match(instructions, /`state\.amendment\.previousPlan`, takes precedence over the issue text in `state\.amendment\.request`/);
+  assert.match(instructions, /The previous approved plan is newer than all of that feedback and keeps the decisions of approved amendments, which `state\.revisions` does not record, so where they conflict, keep the plan\./);
+  assert.match(instructions, /Change only the requirements that the amendment feedback names, and keep every other requirement ID and text byte-for-byte/);
+  assert.match(instructions, /In `summary`, list each changed, added, or removed requirement ID, or state that no requirement changed/);
+  assert.match(instructions, /`state\.revisions` lists the feedback of each accepted `\/sdlc revise`, oldest first, with the plan version that it requested\. Keep the decisions of earlier feedback unless newer feedback or the amendment request changes them\. For an amendment, the previous approved plan takes precedence over all of that feedback\./);
+  const profile = readFileSync('.github/agents/research.agent.md', 'utf8').replace(/\s+/g, ' ');
+  assert.match(profile, /`state\.revisions` keeps the feedback of each accepted revision; keep its decisions unless newer feedback changes them\. For an amendment, the previous approved plan takes precedence over all of that feedback\./);
+  assert.match(profile, /the previous approved plan takes precedence over the original issue text, which does not include the decisions of accepted revisions, and over `state\.revisions`, which does not include the decisions of approved amendments\./);
 });
 
 test('research requires a product-fit architecture decision and blocks unsupported execution', () => {
