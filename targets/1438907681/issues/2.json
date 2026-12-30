@@ -125,5 +125,6 @@
   ],
   "planVersion": 1,
   "feedback": "",
-  "resumePhase": "awaiting_approval"
+  "resumePhase": "awaiting_approval",
+  "quiescent": true
 }
