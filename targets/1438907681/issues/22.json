@@ -15,9 +15,21 @@
   "branch": "agentic/epic-22-v1",
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "22-2",
+    "stage": "research",
+    "inputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+    "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
+    "planHash": null,
+    "taskId": null,
+    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-31T22:56:20.354Z"
+  },
   "evidence": [],
   "processedEvents": [],
-  "sequence": 1,
+  "sequence": 2,
   "repairs": 0,
   "failures": 0,
   "spend": {
