@@ -185,7 +185,8 @@
   "retiredTasks": [],
   "evidence": [],
   "processedEvents": [
-    "comment:8256485528"
+    "comment:8256485528",
+    "comment:8265505665"
   ],
   "sequence": 14,
   "repairs": 0,
@@ -689,15 +690,15 @@
         "controlSha": "9921966b6e49946273e5d819cc4223ca0f4e30ea",
         "planHash": "fcf7847027f385d9f66555ee9dc452dab2bddd88803bf70a50fc330e7add6a91",
         "createdAt": "2026-12-31T15:21:59.560Z",
+        "runId": 52989765672,
         "taskId": null,
-        "attempt": 1,
-        "runId": 52989765672
+        "attempt": 1
       },
       "persona": null,
       "observed": {
-        "runnerMs": 50000,
         "credits": 0,
-        "preempted": false
+        "preempted": false,
+        "runnerMs": 50000
       },
       "acceptedResult": {
         "outcome": "changes_requested",
