@@ -1036,13 +1036,12 @@
         "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
         "planHash": "9806d17562a049b599cfe0d2ad57c523c00dbdea183a6f6482753b244b7ce7e2",
         "createdAt": "2026-12-31T22:20:40.583Z",
+        "runId": 53047622051,
         "taskId": null,
-        "attempt": 1,
-        "runId": 53047622051
+        "attempt": 1
       },
       "persona": "sdlc-review",
       "observed": {
-        "runnerMs": 230000,
         "credits": 20.54018,
         "preempted": false,
         "creditLimit": 350,
@@ -1062,7 +1061,8 @@
               "cacheWriteTokens": 45352
             }
           ]
-        }
+        },
+        "runnerMs": 230000
       },
       "acceptedResult": {
         "outcome": "pass",
@@ -1140,19 +1140,22 @@
   "prNumber": 29,
   "prFeedback": {
     "round": 1,
-    "status": "waiting",
-    "trigger": "auto",
-    "startedAt": "2026-12-31T22:25:31.445Z",
+    "status": "done",
     "headSha": "485ec2f643371070cf419475fdcf8d8f92cc533a",
     "planHash": "9806d17562a049b599cfe0d2ad57c523c00dbdea183a6f6482753b244b7ce7e2",
+    "startedAt": "2026-12-31T22:25:31.445Z",
+    "trigger": "auto",
+    "reviewRequest": "unavailable",
+    "missingSources": [
+      "copilot_review"
+    ],
+    "omitted": 0,
+    "alreadyAddressed": [],
     "findings": [],
     "verdicts": [],
-    "omitted": 0,
-    "missingSources": [],
-    "alreadyAddressed": [],
     "repliedThreadIds": [],
     "resolvedThreadIds": [],
     "fingerprints": [],
-    "reviewRequest": "unavailable"
+    "findingsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   }
 }
