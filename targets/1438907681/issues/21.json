@@ -68,11 +68,12 @@
     "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
     "planHash": "9806d17562a049b599cfe0d2ad57c523c00dbdea183a6f6482753b244b7ce7e2",
     "taskId": null,
-    "executionHash": "b280acbae981d82e593d969f53a2a3386a9884aba4f6e21e23973815ad064b80",
     "feedback": "",
     "attempt": 1,
     "createdAt": "2026-12-31T21:54:55.901Z",
-    "dispatchedAt": "2026-12-31T21:54:57.486Z"
+    "dispatchedAt": "2026-12-31T21:54:57.486Z",
+    "executionHash": "b280acbae981d82e593d969f53a2a3386a9884aba4f6e21e23973815ad064b80",
+    "runId": 53044449191
   },
   "evidence": [],
   "processedEvents": [
@@ -647,15 +648,15 @@
         "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
         "planHash": "9806d17562a049b599cfe0d2ad57c523c00dbdea183a6f6482753b244b7ce7e2",
         "createdAt": "2026-12-31T21:53:22.942Z",
+        "runId": 53044266923,
         "taskId": null,
-        "attempt": 1,
-        "runId": 53044266923
+        "attempt": 1
       },
       "persona": null,
       "observed": {
-        "runnerMs": 37000,
         "credits": 0,
-        "preempted": false
+        "preempted": false,
+        "runnerMs": 37000
       },
       "acceptedResult": {
         "outcome": "pass",
