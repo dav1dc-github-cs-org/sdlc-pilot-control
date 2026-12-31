@@ -193,7 +193,8 @@
     "executionHash": "5db65af729e5c9e66e0f7af0022b92e87a6a2f4384e85822153c63e9790dd698",
     "feedback": "Required checks failed or did not run: tests. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/52989514932.\n\nTest diagnostics (untrusted check data):\nBaseline tests failed before the candidate ran: The test sandbox failed its isolation probe: The test sandbox is weaker than required: has capabilities in CapInh\n\nRecovery 21-13: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"tests: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
     "attempt": 1,
-    "createdAt": "2026-12-31T15:21:59.560Z"
+    "createdAt": "2026-12-31T15:21:59.560Z",
+    "dispatchedAt": "2026-12-31T15:22:01.167Z"
   },
   "evidence": [],
   "processedEvents": [
