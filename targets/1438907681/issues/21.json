@@ -189,7 +189,7 @@
     "comment:8265505665",
     "comment:8265786097"
   ],
-  "sequence": 14,
+  "sequence": 15,
   "repairs": 0,
   "failures": 0,
   "spend": {
@@ -927,5 +927,18 @@
     ],
     "requiredMaintainer": true,
     "status": "researching"
+  },
+  "job": {
+    "id": "21-15",
+    "stage": "research",
+    "inputSha": "4fb5acc71521af896a6480df60405796f9629852",
+    "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
+    "planHash": "fcf7847027f385d9f66555ee9dc452dab2bddd88803bf70a50fc330e7add6a91",
+    "taskId": null,
+    "executionHash": "ccea5c7b73c5323fec50042db02d8c7c5d750f40f228966eb1633357d0622c5a",
+    "purpose": "amendment",
+    "feedback": "No change to the approved plan v1. Keep REQ-001 through REQ-007, the plan policy, and all six task definitions byte-for-byte as approved in plan v1 (hash fcf7847027f3). The only change: the maintainer fixed the cause of recovery 21-13 in the trusted control revision. dav1dc-github-cs-org/sdlc-pilot-control#9 (merge e30b79b) adds an empty CapabilityBoundingSet to the test sandbox, so the isolation probe now passes. Keep the retained source at 4fb5acc unchanged and resume at validation.",
+    "attempt": 1,
+    "createdAt": "2026-12-31T21:34:36.325Z"
   }
 }
