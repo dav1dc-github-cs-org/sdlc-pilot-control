@@ -183,48 +183,7 @@
   ],
   "tasksLinked": true,
   "retiredTasks": [],
-  "job": {
-    "id": "21-13",
-    "stage": "validate",
-    "inputSha": "4fb5acc71521af896a6480df60405796f9629852",
-    "controlSha": "9921966b6e49946273e5d819cc4223ca0f4e30ea",
-    "planHash": "fcf7847027f385d9f66555ee9dc452dab2bddd88803bf70a50fc330e7add6a91",
-    "taskId": null,
-    "feedback": "",
-    "attempt": 1,
-    "createdAt": "2026-12-31T15:20:20.714Z",
-    "dispatchedAt": "2026-12-31T15:20:22.180Z",
-    "executionHash": "5db65af729e5c9e66e0f7af0022b92e87a6a2f4384e85822153c63e9790dd698",
-    "runId": 52989514932,
-    "costedRun": 52989514932
-  },
-  "evidence": [
-    {
-      "stage": "scan",
-      "sha": "4fb5acc71521af896a6480df60405796f9629852",
-      "jobId": "21-10",
-      "runId": 52987421905,
-      "summary": "CodeQL, dependency audit, and secret scanning passed.",
-      "advisories": {
-        "diagnostics": [],
-        "omitted": 0
-      }
-    },
-    {
-      "stage": "security",
-      "sha": "4fb5acc71521af896a6480df60405796f9629852",
-      "jobId": "21-11",
-      "runId": 52987919075,
-      "summary": "**Scope and evidence**: diff 485efdf..4fb5acc71521 (12 files: src/sudoku/*, test/sudoku/*, web/sudoku/*, docs/sudoku-lab.md). Scan evidence (job 21-10, run 52987421905) covers this exact commit: CodeQL, dependency audit, secret scanning passed. Manual source review of server.ts, app.js, index.html.\n\n**Review coverage**:\n- Path traversal/file disclosure (server.ts): reviewed. Exact-match regexes (/web/sudoku/[A-Za-z0-9_-]+.(html|css|js), /src/sudoku/(board|solve|presets).ts), fixed base URLs, query/hash stripped, encoded or dotted paths fail the regex -> 404; server.ts not served.\n- Method handling: reviewed; non-GET/HEAD -> 405.\n- Injection/XSS (web): reviewed; no innerHTML/outerHTML/eval/insertAdjacent/document.write; DOM via textContent/setAttribute; user puzzle text validated by parseBoard.\n- Network/third-party resources: reviewed; none, same-origin only.\n- Dependencies/manifests/workflows/secrets: no package, lockfile or .github changes; no secrets. Not applicable beyond that.\n- DoS: solver bounded by maxSteps (default 200000), iterative; static server only. Reviewed, low risk for a local demo.\n- Auth/deserialization: not applicable (no auth, no data persistence).\n\n**Findings**: none found in reviewed areas. Note: server has no Host-header check; acceptable since it serves only public static demo content.\n\n**Outstanding work**: none.\n\n**Stop reason and handoff**: completed. Revalidate if the source commit changes."
-    },
-    {
-      "stage": "test",
-      "sha": "4fb5acc71521af896a6480df60405796f9629852",
-      "jobId": "21-12",
-      "runId": 52988742610,
-      "summary": "**Coverage map**: Existing tests in test/sudoku/{board,solve,presets,server}.test.ts at commit 4fb5acc cover criteria 1-24: board parse/format/peers/candidates/conflicts incl. errors and round-trip (1-6); solve statuses, maxSteps validation and limit, invalid/unsolvable, no input mutation, backtracking guess/undo only, propagation forced/MRV/undo, replay equals solution, countSolutions (7-14); exact reference cases easy/anti-brute-force/hard incl. 0 guesses and backtracking limit (15-19); presets (20); server routes, 404 traversal, server.ts hidden, 405, stripped TS content-type (21-24). Review found no missing high-risk case, so no test changes were added. GUI criteria 25-33 (browser rendering, keyboard input, accessibility, animation) are not verifiable by Node tests; unverified, pending human demo check.\n**Execution evidence**: `npm run verify` in source/ at 4fb5acc: exit 0, typecheck OK, 53 tests, 53 pass, 0 fail, 0 skipped; c8 coverage 100% statements/branches/functions/lines across src/**/*.ts.\n**Defects and questions**: none.\n**Remaining work**: manual browser check of web/sudoku (criteria 25-33)."
-    }
-  ],
+  "evidence": [],
   "processedEvents": [
     "comment:8256485528"
   ],
@@ -716,9 +675,52 @@
         "runnerMs": 43000,
         "credits": 0,
         "preempted": false
+      },
+      "acceptedResult": {
+        "outcome": "changes_requested",
+        "outputSha": "4fb5acc71521af896a6480df60405796f9629852"
       }
     }
   ],
   "planVersion": 1,
-  "feedback": ""
+  "feedback": "Required checks failed or did not run: tests. Inspect https://github.com/dav1dc-github-cs-org/sdlc-pilot-control/actions/runs/52989514932.\n\nTest diagnostics (untrusted check data):\nBaseline tests failed before the candidate ran: The test sandbox failed its isolation probe: The test sandbox is weaker than required: has capabilities in CapInh\n\nRecovery 21-13: {\"category\":\"incomplete_work\",\"scope\":\"repository\",\"paths\":[],\"constraint\":\"Required deterministic checks have not completed successfully\",\"diagnostics\":[{\"tool\":\"platform\",\"message\":\"tests: failure\"}],\"remedies\":[\"Inspect the failed check and retry only within the bounded recovery budget\"]}",
+  "recoveries": [
+    {
+      "id": "21-13",
+      "fingerprint": "c5ab632e1f9c6577d942fb9c6b0cd9caae55e7664ea9c17a02f27a69ee7cbe09",
+      "job": {
+        "id": "21-13",
+        "stage": "validate",
+        "inputSha": "4fb5acc71521af896a6480df60405796f9629852",
+        "controlSha": "9921966b6e49946273e5d819cc4223ca0f4e30ea",
+        "planHash": "fcf7847027f385d9f66555ee9dc452dab2bddd88803bf70a50fc330e7add6a91",
+        "createdAt": "2026-12-31T15:20:20.714Z",
+        "runId": 52989514932,
+        "taskId": null,
+        "attempt": 1
+      },
+      "blocker": {
+        "category": "incomplete_work",
+        "scope": "repository",
+        "paths": [],
+        "constraint": "Required deterministic checks have not completed successfully",
+        "diagnostics": [
+          {
+            "tool": "platform",
+            "message": "tests: failure"
+          }
+        ],
+        "remedies": [
+          "Inspect the failed check and retry only within the bounded recovery budget"
+        ]
+      },
+      "action": "continue",
+      "status": "active",
+      "resumePhase": "validating",
+      "attempts": 1,
+      "attemptedKeys": [
+        "93ba87c1cbed2abe347ac7f45ea4a3624192d4e7eef888c29476183016b8b57f"
+      ]
+    }
+  ]
 }
