@@ -98,7 +98,8 @@
         "REQ-002",
         "REQ-003"
       ],
-      "completed": false
+      "completed": false,
+      "issueNumber": 24
     },
     {
       "id": "sudoku-presets",
