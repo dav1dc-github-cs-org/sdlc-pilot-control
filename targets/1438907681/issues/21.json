@@ -190,7 +190,7 @@
     "comment:8265786097",
     "comment:8266254136"
   ],
-  "sequence": 15,
+  "sequence": 16,
   "repairs": 0,
   "failures": 0,
   "spend": {
@@ -1028,5 +1028,17 @@
       "commentId": 8266254136,
       "at": "2026-12-31T21:49:18Z"
     }
-  ]
+  ],
+  "job": {
+    "id": "21-16",
+    "stage": "integrate",
+    "inputSha": "4fb5acc71521af896a6480df60405796f9629852",
+    "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
+    "planHash": "9806d17562a049b599cfe0d2ad57c523c00dbdea183a6f6482753b244b7ce7e2",
+    "taskId": null,
+    "executionHash": "ccea5c7b73c5323fec50042db02d8c7c5d750f40f228966eb1633357d0622c5a",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-31T21:53:22.942Z"
+  }
 }
