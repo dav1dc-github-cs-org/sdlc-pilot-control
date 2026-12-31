@@ -159,7 +159,8 @@
       "requirementIds": [
         "REQ-006"
       ],
-      "completed": false
+      "completed": false,
+      "issueNumber": 27
     },
     {
       "id": "sudoku-docs-verify",
