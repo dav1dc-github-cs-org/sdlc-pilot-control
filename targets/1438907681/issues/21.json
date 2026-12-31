@@ -61,6 +61,18 @@
   },
   "tasks": [],
   "retiredTasks": [],
+  "job": {
+    "id": "21-17",
+    "stage": "decompose",
+    "inputSha": "485ec2f643371070cf419475fdcf8d8f92cc533a",
+    "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
+    "planHash": "9806d17562a049b599cfe0d2ad57c523c00dbdea183a6f6482753b244b7ce7e2",
+    "taskId": null,
+    "executionHash": "b280acbae981d82e593d969f53a2a3386a9884aba4f6e21e23973815ad064b80",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-31T21:54:55.901Z"
+  },
   "evidence": [],
   "processedEvents": [
     "comment:8256485528",
@@ -68,7 +80,7 @@
     "comment:8265786097",
     "comment:8266254136"
   ],
-  "sequence": 16,
+  "sequence": 17,
   "repairs": 0,
   "failures": 0,
   "spend": {
