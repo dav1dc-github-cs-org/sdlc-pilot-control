@@ -59,7 +59,7 @@
   "processedEvents": [
     "comment:8256485528"
   ],
-  "sequence": 2,
+  "sequence": 3,
   "repairs": 0,
   "failures": 0,
   "spend": {
@@ -146,5 +146,17 @@
     "commentId": 8256485528,
     "planHash": "fcf7847027f385d9f66555ee9dc452dab2bddd88803bf70a50fc330e7add6a91",
     "at": "2026-12-31T14:21:31Z"
+  },
+  "job": {
+    "id": "21-3",
+    "stage": "decompose",
+    "inputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+    "controlSha": "9921966b6e49946273e5d819cc4223ca0f4e30ea",
+    "planHash": "fcf7847027f385d9f66555ee9dc452dab2bddd88803bf70a50fc330e7add6a91",
+    "taskId": null,
+    "executionHash": "34f85dddcaac9208e2903991b91989be1e55ee77f2dcd16c1a775cb6a8178cf8",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-31T14:26:19.717Z"
   }
 }
