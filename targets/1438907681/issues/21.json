@@ -75,8 +75,8 @@
       "requirementIds": [
         "REQ-001"
       ],
-      "completed": true,
-      "issueNumber": 23
+      "issueNumber": 23,
+      "completed": true
     },
     {
       "id": "sudoku-solvers",
@@ -98,8 +98,8 @@
         "REQ-002",
         "REQ-003"
       ],
-      "completed": true,
-      "issueNumber": 24
+      "issueNumber": 24,
+      "completed": true
     },
     {
       "id": "sudoku-presets",
@@ -116,8 +116,8 @@
       "requirementIds": [
         "REQ-004"
       ],
-      "completed": true,
-      "issueNumber": 25
+      "issueNumber": 25,
+      "completed": true
     },
     {
       "id": "sudoku-server",
@@ -135,8 +135,8 @@
       "requirementIds": [
         "REQ-005"
       ],
-      "completed": true,
-      "issueNumber": 26
+      "issueNumber": 26,
+      "completed": true
     },
     {
       "id": "sudoku-gui",
@@ -159,8 +159,8 @@
       "requirementIds": [
         "REQ-006"
       ],
-      "completed": true,
-      "issueNumber": 27
+      "issueNumber": 27,
+      "completed": true
     },
     {
       "id": "sudoku-docs-verify",
@@ -177,10 +177,11 @@
       "requirementIds": [
         "REQ-007"
       ],
-      "completed": true,
-      "issueNumber": 28
+      "issueNumber": 28,
+      "completed": true
     }
   ],
+  "tasksLinked": true,
   "retiredTasks": [],
   "job": {
     "id": "21-18",
@@ -189,11 +190,12 @@
     "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
     "planHash": "9806d17562a049b599cfe0d2ad57c523c00dbdea183a6f6482753b244b7ce7e2",
     "taskId": null,
-    "executionHash": "5db65af729e5c9e66e0f7af0022b92e87a6a2f4384e85822153c63e9790dd698",
     "feedback": "",
     "attempt": 1,
     "createdAt": "2026-12-31T22:00:38.553Z",
-    "dispatchedAt": "2026-12-31T22:00:40.122Z"
+    "dispatchedAt": "2026-12-31T22:00:40.122Z",
+    "executionHash": "5db65af729e5c9e66e0f7af0022b92e87a6a2f4384e85822153c63e9790dd698",
+    "runId": 53045128646
   },
   "evidence": [],
   "processedEvents": [
@@ -791,13 +793,12 @@
         "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
         "planHash": "9806d17562a049b599cfe0d2ad57c523c00dbdea183a6f6482753b244b7ce7e2",
         "createdAt": "2026-12-31T21:54:55.901Z",
+        "runId": 53044449191,
         "taskId": null,
-        "attempt": 1,
-        "runId": 53044449191
+        "attempt": 1
       },
       "persona": "sdlc-decompose",
       "observed": {
-        "runnerMs": 279000,
         "credits": 22.94207,
         "preempted": false,
         "creditLimit": 350,
@@ -817,7 +818,8 @@
               "cacheWriteTokens": 62118
             }
           ]
-        }
+        },
+        "runnerMs": 279000
       },
       "acceptedResult": {
         "outcome": "pass",
@@ -877,9 +879,6 @@
       "at": "2026-12-31T21:49:18Z"
     }
   ],
-  "planVersion": 2,
-  "feedback": "",
-  "resumePhase": "validating",
   "retention": {
     "version": 2,
     "kept": [
@@ -892,5 +891,7 @@
     ],
     "dropped": []
   },
-  "tasksLinked": true
+  "planVersion": 2,
+  "feedback": "",
+  "resumePhase": "validating"
 }
