@@ -17,7 +17,7 @@
   "retiredTasks": [],
   "evidence": [],
   "processedEvents": [],
-  "sequence": 0,
+  "sequence": 1,
   "repairs": 0,
   "failures": 0,
   "feedback": "",
@@ -33,5 +33,19 @@
     "kind": "baseline",
     "sourceSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
     "resumePhase": "researching"
+  },
+  "job": {
+    "id": "22-1",
+    "stage": "scan",
+    "inputSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+    "controlSha": "e30b79bad87f2027d5c2de6783c8ac5558301c37",
+    "planHash": null,
+    "taskId": null,
+    "executionHash": "bf400f7f822b68de69de3c565b11ed9400dfb2bd982210744f8e4c3cde56b97a",
+    "purpose": "baseline_preflight",
+    "probeSha": "485efdf3bee3159d02fd07b0be991e6cca9ca34b",
+    "feedback": "",
+    "attempt": 1,
+    "createdAt": "2026-12-31T22:53:40.115Z"
   }
 }
