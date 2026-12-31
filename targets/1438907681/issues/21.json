@@ -135,7 +135,8 @@
       "requirementIds": [
         "REQ-005"
       ],
-      "completed": false
+      "completed": false,
+      "issueNumber": 26
     },
     {
       "id": "sudoku-gui",
